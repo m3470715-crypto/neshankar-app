@@ -279,7 +279,6 @@
 
     <!-- نوار بالای شناور / هدر -->
     <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3 py-2.5 z-30 flex items-center justify-between gap-2 shadow-sm shrink-0">
-        <!-- لوگو و انتخابگر لیست -->
         <div class="flex items-center gap-2 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
                 <i class="fa-solid fa-location-dot text-base"></i>
@@ -304,7 +303,6 @@
             </div>
         </div>
 
-        <!-- دکمه‌های عملیاتی بالا -->
         <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="notifPermBtn" onclick="requestBrowserNotificationPermission()" title="فعال‌سازی اعلان‌های هشدار زمان و مکان" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-700 transition flex items-center gap-1 text-xs font-semibold">
                 <i id="notifBellIcon" class="fa-regular fa-bell text-sm"></i>
@@ -402,7 +400,7 @@
 
         <!-- پنل لیست کارها -->
         <aside id="listPanel" class="w-full lg:w-[420px] xl:w-[450px] bg-slate-50 border-l border-slate-200 flex-col h-full z-20 hidden lg:flex">
-            <div class="p-3 bg-white border-b border-slate-200/80 space-y-2.5 shrink-0">
+            <div class="p-3 bg-white border-b border-slate-200/80 space-y-2 shrink-0">
                 <div class="flex items-center gap-2">
                     <div class="relative flex-1">
                         <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -414,32 +412,37 @@
                     </button>
                 </div>
 
-                <!-- نوار وضعیت + فیلتر «فقط امروز» + انتخاب معیار سورت -->
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- ردیف اول فیلتر: وضعیت + فقط امروز -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                     <button type="button" onclick="setStatusFilter('all')" data-status="all" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white shrink-0 transition">همه</button>
                     <button type="button" onclick="setStatusFilter('pending')" data-status="pending" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌نشده</button>
                     <button type="button" onclick="setStatusFilter('completed')" data-status="completed" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌شده</button>
+
+                    <div class="h-4 w-[1px] bg-slate-300 mx-0.5 shrink-0"></div>
 
                     <button type="button" id="todayOnlyBtn" onclick="toggleTodayOnlyFilter()" title="نمایش فقط کارهای مربوط به تاریخ امروز" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 flex items-center gap-1 shrink-0 transition">
                         <i class="fa-regular fa-calendar-check text-[11px]"></i>
                         <span>فقط امروز</span>
                     </button>
-
-                    <div class="h-4 w-[1px] bg-slate-300 mx-0.5 shrink-0"></div>
-
-                    <button type="button" onclick="openSortCriteriaModal()" title="انتخاب معیار فیلتر و مرتب‌سازی (اولویت، منطقه، شخص، کار...)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
-                        <i id="sortCriteriaIcon" class="fa-solid fa-map-location-dot text-[11px]"></i>
-                        <span id="sortCriteriaBtnLabel">منطقه</span>
-                        <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
-                    </button>
-
-                    <select id="dynamicSortValueSelect" onchange="renderTasks()" class="bg-slate-100 text-slate-700 text-xs font-medium px-2 py-1 rounded-lg focus:outline-none shrink-0 cursor-pointer max-w-[125px] truncate">
-                        <option value="">همه مناطق</option>
-                    </select>
                 </div>
 
-                <!-- نوار افقی چیپ‌های رنگی دسته‌بندی با شمارشگر تعداد کارها -->
-                <div id="topCategoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
+                <!-- ردیف دوم فیلتر: منوی کشویی دسته‌بندی + منوی کشویی منطقه/شخص/اولویت (بدون بیرون‌زدگی از کادر) -->
+                <div class="grid grid-cols-2 gap-1.5">
+                    <select id="topCategorySelect" onchange="setTopCategoryFilter(this.value)" class="w-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200/80 focus:outline-none focus:border-blue-500 cursor-pointer truncate">
+                        <option value="">همه دسته‌ها</option>
+                    </select>
+
+                    <div class="flex items-center gap-1 min-w-0">
+                        <button type="button" onclick="openSortCriteriaModal()" title="انتخاب معیار فیلتر (منطقه، شخص، اولویت، عنوان)" class="px-2 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
+                            <i id="sortCriteriaIcon" class="fa-solid fa-map-location-dot text-[10px]"></i>
+                            <span id="sortCriteriaBtnLabel">منطقه</span>
+                            <i class="fa-solid fa-chevron-down text-[8px] opacity-75"></i>
+                        </button>
+                        <select id="dynamicSortValueSelect" onchange="renderTasks()" class="flex-1 min-w-0 bg-slate-100 text-slate-700 text-xs font-medium px-2 py-1.5 rounded-xl border border-slate-200/80 focus:outline-none cursor-pointer truncate">
+                            <option value="">همه مناطق</option>
+                        </select>
+                    </div>
+                </div>
 
                 <div id="smartSortBanner" class="hidden flex-col gap-1.5 bg-blue-50 border border-blue-200 text-blue-800 px-3 py-2 rounded-xl text-xs">
                     <div class="flex items-center justify-between gap-2">
@@ -536,14 +539,12 @@
                     <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
                         <i class="fa-solid fa-sliders"></i>
                     </span>
-                    <span>انتخاب معیار دسته‌بندی و فیلتر</span>
+                    <span>انتخاب معیار فیلتر لیست</span>
                 </h3>
                 <button type="button" onclick="closeSortCriteriaModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-
-            <p class="text-xs text-slate-500">انتخاب کنید لیست بر چه اساسی دسته‌بندی شود تا گزینه‌های آن نمایش داده شوند:</p>
 
             <div class="space-y-2">
                 <button type="button" onclick="selectSortCriteria('region')" data-criteria="region" class="criteria-option-btn w-full p-3 rounded-2xl border text-right flex items-center justify-between transition">
@@ -553,7 +554,7 @@
                         </span>
                         <div>
                             <div class="font-bold text-xs text-slate-800">بر اساس منطقه / محله</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">نمایش محله‌ها و خیابان‌های نشان‌شده روی نقشه</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">نمایش محله‌ها و خیابان‌های نشان‌شده</div>
                         </div>
                     </div>
                     <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
@@ -592,20 +593,7 @@
                         </span>
                         <div>
                             <div class="font-bold text-xs text-slate-800">بر اساس عنوان کار</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">نمایش و مرتب‌سازی بر اساس نام کارهای ثبت‌شده</div>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
-                </button>
-
-                <button type="button" onclick="selectSortCriteria('category')" data-criteria="category" class="criteria-option-btn w-full p-3 rounded-2xl border text-right flex items-center justify-between transition">
-                    <div class="flex items-center gap-3">
-                        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-tags"></i>
-                        </span>
-                        <div>
-                            <div class="font-bold text-xs text-slate-800">بر اساس دسته‌بندی</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">دسته‌های پیش‌فرض و دسته‌های دلخواه شما</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">مرتب‌سازی الفبایی بر اساس عنوان کارها</div>
                         </div>
                     </div>
                     <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
@@ -614,7 +602,7 @@
         </div>
     </div>
 
-    <!-- ================= مودال ثبت / ویرایش کار ================= -->
+    <!-- ================= مودال ثبت / ویرایش کار (بدون قاب آبی مختصات و کد پستی) ================= -->
     <div id="taskModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
@@ -633,48 +621,6 @@
                 <input type="hidden" id="taskLng">
                 <input type="hidden" id="taskCategory" value="عمومی">
 
-                <!-- مختصات انتخاب‌شده و جستجوی موقعیت -->
-                <div class="bg-blue-50/80 border border-blue-100 rounded-2xl p-3 space-y-2.5 text-xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 text-blue-800">
-                            <i class="fa-solid fa-map-pin text-blue-600 text-sm"></i>
-                            <div class="flex flex-col">
-                                <span class="text-[10px] text-blue-600 font-medium">موقعیت انتخاب‌شده روی نقشه</span>
-                                <span id="coordDisplay" dir="ltr" class="font-mono font-semibold">35.6997, 51.3380</span>
-                            </div>
-                        </div>
-                        <button type="button" id="useCurrentLocTaskBtn" onclick="useCurrentLocationForTask()" class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-sm transition active:scale-95">
-                            <i class="fa-solid fa-location-crosshairs"></i>
-                            <span>بر اساس موقعیت فعلی</span>
-                        </button>
-                    </div>
-
-                    <div class="pt-2 border-t border-blue-200/60 space-y-2">
-                        <div class="flex items-center gap-1.5">
-                            <div class="relative flex-1">
-                                <i class="fa-solid fa-magnifying-glass-location absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-400 text-xs"></i>
-                                <input id="taskAddressSearch" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault(); searchAddressOnMap();}" placeholder="جستجوی نام شهر، محله، خیابان یا مختصات..." class="w-full pr-8 pl-2.5 py-2 bg-white border border-blue-200 rounded-xl text-xs focus:border-blue-500 focus:outline-none">
-                            </div>
-                            <button type="button" id="lookupAddressBtn" onclick="searchAddressOnMap()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-sm transition active:scale-95 shrink-0">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                                <span>جستجو</span>
-                            </button>
-                        </div>
-
-                        <div id="addressSearchResults" class="hidden bg-white border border-blue-200 rounded-xl divide-y divide-slate-100 max-h-40 overflow-y-auto custom-scroll shadow-sm"></div>
-
-                        <div id="postalNoticeBox" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-2.5 text-[11px] leading-relaxed">
-                            <i class="fa-solid fa-circle-info text-amber-600 ml-1"></i>
-                            بانک کد پستی ۱۰ رقمی ایران (GNAF) در نقشه آزاد وب در دسترس نیست؛ به همین دلیل برای جلوگیری از پین اشتباه، موقعیت تغییر داده نشد. لطفاً <b>نام خیابان/محله</b> را جستجو کنید یا روی نقشه بزنید (کد پستی شما در کادر زیر ذخیره شد).
-                        </div>
-
-                        <div class="relative">
-                            <i class="fa-solid fa-envelopes-bulk absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input id="taskPostalCode" type="text" maxlength="11" placeholder="کد پستی ۱۰ رقمی (اختیاری - ذخیره روی کارت کار)" dir="ltr" class="w-full pr-8 pl-2.5 py-1.5 bg-white/80 border border-blue-200/70 rounded-xl text-xs text-left focus:bg-white focus:border-blue-500 focus:outline-none">
-                        </div>
-                    </div>
-                </div>
-
                 <!-- عنوان، آدرس دقیق و توضیحات -->
                 <div class="space-y-3">
                     <div>
@@ -686,12 +632,18 @@
                         <div class="flex items-center justify-between mb-1">
                             <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                                 <i class="fa-solid fa-location-dot text-blue-600"></i>
-                                <span>آدرس دقیق (دریافت خودکار فارسی از نقشه و قابل ویرایش)</span>
+                                <span>آدرس دقیق (دریافت خودکار از نقشه و قابل ویرایش)</span>
                             </label>
-                            <button type="button" onclick="refreshAddressFromCurrentCoords()" class="text-[11px] text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1">
-                                <i class="fa-solid fa-rotate text-[10px]"></i>
-                                <span>به‌روزرسانی از پین</span>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="useCurrentLocationForTask()" class="text-[11px] text-emerald-600 hover:text-emerald-800 font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-location-crosshairs text-[10px]"></i>
+                                    <span>موقعیت فعلی</span>
+                                </button>
+                                <button type="button" onclick="refreshAddressFromCurrentCoords()" class="text-[11px] text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-rotate text-[10px]"></i>
+                                    <span>به‌روزرسانی</span>
+                                </button>
+                            </div>
                         </div>
                         <div class="relative">
                             <input id="taskAddress" type="text" placeholder="در حال دریافت آدرس فارسی یا وارد کردن دستی (پلاک، طبقه...)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none">
@@ -707,30 +659,35 @@
                     </div>
                 </div>
 
-                <!-- انتخابگر بصری دسته‌بندی (چیپ‌های آیکون‌دار و رنگی + ساخت دسته دلخواه) -->
+                <!-- انتخابگر دسته‌بندی (امکان حذف همه دسته‌ها + ساخت دسته جدید غیرتکراری) -->
                 <div class="space-y-2 bg-slate-50/70 border border-slate-200/80 rounded-2xl p-3">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                             <i class="fa-solid fa-tags text-indigo-600"></i>
                             <span>دسته‌بندی کار</span>
                         </label>
-                        <button type="button" onclick="toggleCustomCategoryCreator()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-bold flex items-center gap-1 transition">
-                            <i class="fa-solid fa-plus text-[10px]"></i>
-                            <span>دسته جدید</span>
-                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="restoreCatsBtn" onclick="restoreDefaultCategories()" class="hidden px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition">
+                                بازگردانی پیش‌فرض
+                            </button>
+                            <button type="button" onclick="toggleCustomCategoryCreator()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-bold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                                <span>دسته جدید</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div id="categoryChipsContainer" class="flex flex-wrap gap-1.5"></div>
 
                     <div id="customCategoryCreatorBox" class="hidden mt-2 p-3 bg-white border border-indigo-200 rounded-xl space-y-2.5 shadow-xs">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-indigo-900">ساخت دسته‌بندی دلخواه</span>
+                            <span class="text-[11px] font-bold text-indigo-900">ساخت دسته‌بندی جدید</span>
                             <button type="button" onclick="toggleCustomCategoryCreator(false)" class="text-slate-400 hover:text-slate-600 text-xs">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
 
-                        <input id="newCategoryNameInput" type="text" maxlength="22" placeholder="نام دسته (مثلاً: سفارش مشتری، تعمیرگاه...)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        <input id="newCategoryNameInput" type="text" maxlength="22" placeholder="نام دسته جدید (مثلاً: سفارش مشتری، تعمیرگاه...)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:border-indigo-500 focus:outline-none">
 
                         <div class="space-y-1">
                             <span class="text-[10px] font-semibold text-slate-500 block">انتخاب رنگ:</span>
@@ -743,7 +700,7 @@
                         </div>
 
                         <button type="button" onclick="saveNewCustomCategory()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs">
-                            افزودن و انتخاب دسته‌بندی
+                            افزودن دسته‌بندی
                         </button>
                     </div>
                 </div>
@@ -975,7 +932,7 @@
 
                         <div id="cloudConfigBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 space-y-2">
                             <p class="text-[11px] text-indigo-900 leading-relaxed">
-                                سرور پروژه <b>neshankar-8a8a7</b> به‌صورت پیش‌فرض متصل است. در صورت نیاز می‌توانید تنظیمات Firebase جدید را (به صورت JSON یا متن خام کپی‌شده از کنسول) اینجا جای‌گذاری کنید:
+                                سرور پروژه <b>neshankar-8a8a7</b> به‌صورت پیش‌فرض متصل است. در صورت نیاز می‌توانید تنظیمات Firebase جدید را اینجا جای‌گذاری کنید:
                             </p>
                             <textarea id="cloudConfigInput" rows="3" dir="ltr" placeholder='const firebaseConfig = { apiKey: "...", projectId: "..." };' class="w-full p-2 bg-white border border-indigo-200 rounded-lg text-[11px] font-mono text-left focus:outline-none"></textarea>
                             <div class="flex gap-2">
@@ -1493,7 +1450,7 @@
             low: { label: 'کم‌اهمیت', rank: 2, badgeClass: 'bg-slate-100 text-slate-400', pinBg: 'bg-slate-500' }
         };
 
-        // ================= تنظیمات پالت رنگ، آیکون‌ها و دسته‌بندی‌های پیش‌فرض =================
+        // ================= پالت رنگ، آیکون‌ها و دسته‌بندی‌ها =================
         const CATEGORY_PALETTE = {
             slate:   { dot: 'bg-slate-500',   chip: 'bg-slate-100 text-slate-700 border-slate-200',       active: 'bg-slate-700 text-white border-slate-700 ring-2 ring-slate-200' },
             blue:    { dot: 'bg-blue-600',    chip: 'bg-blue-50 text-blue-700 border-blue-200',          active: 'bg-blue-600 text-white border-blue-600 ring-2 ring-blue-200' },
@@ -1512,13 +1469,13 @@
         ];
 
         const DEFAULT_CATEGORIES = [
-            { name: 'عمومی',        icon: 'fa-tag',             color: 'slate',   custom: false },
-            { name: 'تحویل',        icon: 'fa-box',             color: 'blue',    custom: false },
-            { name: 'جلسات',        icon: 'fa-handshake',       color: 'indigo',  custom: false },
-            { name: 'خرید',         icon: 'fa-cart-shopping',   color: 'emerald', custom: false },
-            { name: 'شخصی',         icon: 'fa-user',            color: 'amber',   custom: false },
-            { name: 'اداری / بانکی', icon: 'fa-building-columns', color: 'cyan',   custom: false },
-            { name: 'خدمات / بازدید', icon: 'fa-wrench',         color: 'rose',    custom: false }
+            { name: 'عمومی',         icon: 'fa-tag',              color: 'slate' },
+            { name: 'تحویل',         icon: 'fa-box',              color: 'blue' },
+            { name: 'جلسات',         icon: 'fa-handshake',        color: 'indigo' },
+            { name: 'خرید',          icon: 'fa-cart-shopping',    color: 'emerald' },
+            { name: 'شخصی',          icon: 'fa-user',             color: 'amber' },
+            { name: 'اداری / بانکی', icon: 'fa-building-columns', color: 'cyan' },
+            { name: 'خدمات / بازدید', icon: 'fa-wrench',          color: 'rose' }
         ];
 
         const PERSIAN_MONTH_NAMES = [
@@ -1546,7 +1503,6 @@
                 category: 'تحویل',
                 person: 'علی رضایی',
                 phone: '09123456789',
-                postalCode: '',
                 repeat: 'بدون تکرار',
                 geofence: 500,
                 completed: false,
@@ -1569,7 +1525,6 @@
                 category: 'جلسات',
                 person: 'مهندس کریمی',
                 phone: '09129876543',
-                postalCode: '',
                 repeat: 'هفتگی',
                 geofence: 200,
                 completed: false,
@@ -1592,7 +1547,6 @@
                 category: 'عمومی',
                 person: 'علی رضایی',
                 phone: '09123456789',
-                postalCode: '',
                 repeat: 'بدون تکرار',
                 geofence: 0,
                 completed: true,
@@ -1617,7 +1571,7 @@
             currentUsername: null,
             lastBackupAt: null,
             residence: null,
-            customCategories: [],
+            categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
             joinedListIds: ['team-exec'],
             allPublicLists: [defaultSharedList],
             personalTasks: JSON.parse(JSON.stringify(defaultPersonalTasks)),
@@ -1636,7 +1590,6 @@
                     category: 'خدمات / بازدید',
                     person: 'رضا (مجری)',
                     phone: '09351112233',
-                    postalCode: '',
                     repeat: 'بدون تکرار',
                     geofence: 500,
                     completed: false,
@@ -1648,30 +1601,36 @@
             ]
         };
 
-        // ================= توابع مدیریت دسته‌بندی‌های بصری و دلخواه =================
+        // ================= مدیریت کامل دسته‌بندی‌ها (حذف هر دسته + افزودن غیرتکراری) =================
         function getAllCategories() {
-            const custom = Array.isArray(appState.customCategories) ? appState.customCategories : [];
-            const map = new Map();
-            DEFAULT_CATEGORIES.forEach(c => map.set(c.name, c));
-            custom.forEach(c => {
-                if (c && c.name) {
-                    map.set(c.name, {
-                        name: c.name,
-                        icon: c.icon || 'fa-tag',
-                        color: CATEGORY_PALETTE[c.color] ? c.color : 'violet',
-                        custom: true
-                    });
-                }
-            });
-            return Array.from(map.values());
+            if (!Array.isArray(appState.categories) || appState.categories.length === 0) {
+                appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            }
+            return appState.categories.map(c => ({
+                name: c.name,
+                icon: c.icon || 'fa-tag',
+                color: CATEGORY_PALETTE[c.color] ? c.color : 'slate'
+            }));
         }
 
         function getCategoryMeta(catName) {
             const all = getAllCategories();
             const found = all.find(c => c.name === catName);
-            const cat = found || { name: catName || 'عمومی', icon: 'fa-tag', color: 'slate', custom: false };
+            const cat = found || { name: catName || 'عمومی', icon: 'fa-tag', color: 'slate' };
             const palette = CATEGORY_PALETTE[cat.color] || CATEGORY_PALETTE.slate;
             return { ...cat, palette };
+        }
+
+        function updateRestoreCategoriesButton() {
+            const btn = document.getElementById('restoreCatsBtn');
+            if (!btn) return;
+            const currentNames = new Set(getAllCategories().map(c => c.name));
+            const anyDefaultMissing = DEFAULT_CATEGORIES.some(d => !currentNames.has(d.name));
+            if (anyDefaultMissing) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
         }
 
         function renderCategoryChips(selectedName) {
@@ -1680,21 +1639,26 @@
             if (!container || !hiddenInput) return;
 
             const categories = getAllCategories();
-            const activeName = selectedName || hiddenInput.value || 'عمومی';
+            const activeName = categories.some(c => c.name === selectedName)
+                ? selectedName
+                : (categories[0] ? categories[0].name : 'عمومی');
             hiddenInput.value = activeName;
+
+            updateRestoreCategoriesButton();
 
             container.innerHTML = categories.map(cat => {
                 const isSelected = cat.name === activeName;
                 const pal = CATEGORY_PALETTE[cat.color] || CATEGORY_PALETTE.slate;
                 const btnClasses = isSelected ? pal.active : `${pal.chip} hover:opacity-90`;
+                const safeCatName = escapeHtml(cat.name).replace(/'/g, "\\'");
                 return `
                     <div class="inline-flex items-center rounded-xl border ${btnClasses} transition overflow-hidden">
-                        <button type="button" onclick="selectTaskCategory('${escapeHtml(cat.name).replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" onclick="selectTaskCategory('${safeCatName}')" class="px-2.5 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid ${escapeHtml(cat.icon)} text-[11px]"></i>
                             <span>${escapeHtml(cat.name)}</span>
                         </button>
-                        ${cat.custom ? `
-                            <button type="button" onclick="deleteCustomCategory('${escapeHtml(cat.name).replace(/'/g, "\\'")}', event)" title="حذف این دسته دلخواه" class="pl-2 pr-1 py-1.5 text-[10px] opacity-75 hover:opacity-100 transition cursor-pointer">
+                        ${categories.length > 1 ? `
+                            <button type="button" onclick="deleteCategoryItem('${safeCatName}', event)" title="حذف این دسته‌بندی" class="pl-2 pr-1 py-1.5 text-[10px] opacity-75 hover:opacity-100 transition cursor-pointer">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         ` : ''}
@@ -1707,6 +1671,46 @@
             const hiddenInput = document.getElementById('taskCategory');
             if (hiddenInput) hiddenInput.value = name;
             renderCategoryChips(name);
+        }
+
+        function deleteCategoryItem(catName, event) {
+            if (event) event.stopPropagation();
+            const list = getAllCategories();
+            if (list.length <= 1) {
+                showToast('حداقل یک دسته‌بندی باید باقی بماند.', 'error');
+                return;
+            }
+            appState.categories = list.filter(c => c.name !== catName);
+            if (selectedTopCategoryFilter === catName) {
+                selectedTopCategoryFilter = '';
+            }
+            saveLocalState();
+            syncUserProfile();
+
+            const hiddenInput = document.getElementById('taskCategory');
+            const nextSelected = (hiddenInput && hiddenInput.value !== catName)
+                ? hiddenInput.value
+                : appState.categories[0].name;
+            renderCategoryChips(nextSelected);
+            renderTasks();
+            showToast(`دسته‌بندی «${catName}» حذف شد.`, 'info');
+        }
+
+        function restoreDefaultCategories() {
+            const current = getAllCategories();
+            const existingNames = new Set(current.map(c => c.name));
+            DEFAULT_CATEGORIES.forEach(def => {
+                if (!existingNames.has(def.name)) {
+                    current.push({ ...def });
+                }
+            });
+            appState.categories = current;
+            saveLocalState();
+            syncUserProfile();
+            const hiddenInput = document.getElementById('taskCategory');
+            renderCategoryChips(hiddenInput ? hiddenInput.value : 'عمومی');
+            renderTasks();
+            showToast('دسته‌بندی‌های پیش‌فرض بازگردانی شدند.');
         }
 
         function toggleCustomCategoryCreator(forceState = null) {
@@ -1755,51 +1759,31 @@
             const input = document.getElementById('newCategoryNameInput');
             const name = input ? input.value.trim() : '';
             if (!name) {
-                showToast('لطفاً نام دسته‌بندی دلخواه را بنویسید.', 'error');
+                showToast('لطفاً نام دسته‌بندی را وارد کنید.', 'error');
                 return;
             }
 
             const existing = getAllCategories().find(c => c.name === name);
             if (existing) {
-                selectTaskCategory(existing.name);
-                toggleCustomCategoryCreator(false);
-                showToast(`دسته‌بندی «${name}» از قبل وجود داشت و انتخاب شد.`, 'info');
+                showToast(`دسته‌بندی «${name}» تکراری است و از قبل وجود دارد.`, 'error');
                 return;
             }
 
-            if (!Array.isArray(appState.customCategories)) appState.customCategories = [];
-            appState.customCategories.push({
-                name,
-                icon: selectedNewCatIcon,
-                color: selectedNewCatColor,
-                custom: true
-            });
+            appState.categories = [
+                ...getAllCategories(),
+                {
+                    name,
+                    icon: selectedNewCatIcon,
+                    color: selectedNewCatColor
+                }
+            ];
 
             saveLocalState();
+            syncUserProfile();
             selectTaskCategory(name);
             toggleCustomCategoryCreator(false);
-            updateDynamicSortDropdown();
             renderTasks();
-            showToast(`دسته‌بندی «${name}» ساخته شد.`);
-        }
-
-        function deleteCustomCategory(catName, event) {
-            if (event) event.stopPropagation();
-            if (!Array.isArray(appState.customCategories)) return;
-            appState.customCategories = appState.customCategories.filter(c => c.name !== catName);
-            if (selectedTopCategoryFilter === catName) {
-                selectedTopCategoryFilter = '';
-            }
-            saveLocalState();
-
-            const hiddenInput = document.getElementById('taskCategory');
-            if (hiddenInput && hiddenInput.value === catName) {
-                hiddenInput.value = 'عمومی';
-            }
-            renderCategoryChips(hiddenInput ? hiddenInput.value : 'عمومی');
-            updateDynamicSortDropdown();
-            renderTasks();
-            showToast(`دسته‌بندی «${catName}» حذف شد.`, 'info');
+            showToast(`دسته‌بندی «${name}» اضافه شد.`);
         }
 
         let map, markersLayer, geofenceLayer, routePolylineLayer, userLocationMarker, residenceMarker;
@@ -1823,8 +1807,6 @@
         let alertedGeofenceTaskIds = new Set();
         let alertedTimeTaskIds = new Set();
         let reverseGeoRequestCounter = 0;
-
-        // قفل موقت برای جلوگیری از بازنویسی تیک و ویرایش‌های لحظه‌ای توسط onSnapshot
         let recentlyModifiedTaskIds = new Set();
 
         function lockTaskTemporarily(taskId) {
@@ -1905,7 +1887,8 @@
             const dateInput = document.getElementById('taskDate');
             if (!dateInput) return;
             dateInput.value = getPersianDateWithOffset(offsetDays);
-            if (!document.getElementById('persianCalendarPopup').classList.contains('hidden')) {
+            const popup = document.getElementById('persianCalendarPopup');
+            if (popup && !popup.classList.contains('hidden')) {
                 syncCalViewToInput();
                 renderPersianCalendarGrid();
             }
@@ -2018,7 +2001,6 @@
             headerLabel.textContent = `${PERSIAN_MONTH_NAMES[calViewMonth - 1]} ${toPersianDigits(calViewYear)}`;
 
             const firstDayGreg = jalaliToGregorian(calViewYear, calViewMonth, 1);
-            // تبدیل روز هفته JS (0=یکشنبه ... 6=شنبه) به ستون تقویم فارسی (0=شنبه ... 6=جمعه)
             const startOffset = (firstDayGreg.getDay() + 1) % 7;
             const totalDays = getJalaliMonthDays(calViewYear, calViewMonth);
 
@@ -2113,7 +2095,7 @@
                         appState.activeListId = 'personal';
                         appState.joinedListIds = ['team-exec'];
                         appState.lastBackupAt = null;
-                        appState.customCategories = [];
+                        appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
                     }
                     return;
                 }
@@ -2123,7 +2105,9 @@
                 appState.displayName = parsed.displayName !== undefined ? parsed.displayName : '';
                 appState.residence = parsed.residence !== undefined ? parsed.residence : null;
                 appState.lastBackupAt = parsed.lastBackupAt || null;
-                appState.customCategories = Array.isArray(parsed.customCategories) ? parsed.customCategories : [];
+                if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+                    appState.categories = parsed.categories;
+                }
                 appState.joinedListIds = Array.isArray(parsed.joinedListIds) && parsed.joinedListIds.length > 0
                     ? parsed.joinedListIds
                     : ['team-exec'];
@@ -2145,7 +2129,7 @@
                     displayName: appState.displayName,
                     residence: appState.residence,
                     lastBackupAt: appState.lastBackupAt,
-                    customCategories: appState.customCategories || [],
+                    categories: getAllCategories(),
                     joinedListIds: appState.joinedListIds,
                     allPublicLists: appState.allPublicLists,
                     personalTasks: appState.personalTasks,
@@ -2154,7 +2138,7 @@
                 if (broadcast && syncChannel) {
                     syncChannel.postMessage({ type: 'state_updated', username: appState.currentUsername });
                 }
-                if (appState.currentUsername && db && currentUser) {
+                if (appState.currentUsername && db && currentUser && cloudConnected) {
                     syncAccountSnapshotToCloud();
                 }
             } catch (err) {
@@ -2163,7 +2147,7 @@
         }
 
         async function syncAccountSnapshotToCloud() {
-            if (!db || !currentUser || !appState.currentUsername) return;
+            if (!db || !currentUser || !appState.currentUsername || !cloudConnected) return;
             try {
                 const accounts = getStoredAccounts();
                 const acc = accounts[appState.currentUsername];
@@ -2174,16 +2158,14 @@
                         password: acc ? acc.password : '',
                         displayName: appState.displayName || '',
                         residence: appState.residence || null,
-                        customCategories: appState.customCategories || [],
+                        categories: getAllCategories(),
                         joinedListIds: appState.joinedListIds || ['team-exec'],
                         personalTasksJson: JSON.stringify(appState.personalTasks || []),
                         updatedAt: Date.now()
                     },
                     { merge: true }
                 );
-            } catch (err) {
-                console.error('Cloud account backup error:', err);
-            }
+            } catch (err) {}
         }
 
         if (syncChannel) {
@@ -2237,7 +2219,7 @@
                 updateSyncBadge(false, 'ذخیره محلی');
                 const infoEl = document.getElementById('fullUserIdDisplay');
                 if (infoEl) {
-                    infoEl.textContent = 'ذخیره محلی فعال است (برای همگام‌سازی بین چند گوشی مختلف، تنظیمات سرور ابری را وارد کنید).';
+                    infoEl.textContent = 'ذخیره محلی فعال است.';
                 }
                 return;
             }
@@ -2255,11 +2237,17 @@
                 }
 
                 currentUser = auth.currentUser;
-                if (!currentUser) return;
+                if (!currentUser) {
+                    updateSyncBadge(false, 'ذخیره محلی');
+                    return;
+                }
 
                 cloudConnected = true;
                 updateSyncBadge(true, 'همگام‌سازی زنده');
-                document.getElementById('fullUserIdDisplay').textContent = `متصل به سرور (${firebaseConfig.projectId}) • شناسه: ${currentUser.uid.slice(0, 8)}...`;
+                const uidEl = document.getElementById('fullUserIdDisplay');
+                if (uidEl) {
+                    uidEl.textContent = `متصل به سرور (${firebaseConfig.projectId}) • شناسه: ${currentUser.uid.slice(0, 8)}...`;
+                }
 
                 try {
                     await setDoc(
@@ -2277,7 +2265,7 @@
                             const data = snap.data();
                             if (data.residence !== undefined) appState.residence = data.residence;
                             if (data.displayName !== undefined) appState.displayName = data.displayName;
-                            if (Array.isArray(data.customCategories)) appState.customCategories = data.customCategories;
+                            if (Array.isArray(data.categories) && data.categories.length > 0) appState.categories = data.categories;
                             if (Array.isArray(data.joinedListIds) && data.joinedListIds.length > 0) {
                                 appState.joinedListIds = data.joinedListIds;
                             }
@@ -2285,7 +2273,7 @@
                             renderAll();
                         }
                     },
-                    (err) => console.error('Profile sync error:', err)
+                    () => {}
                 );
 
                 const personalTasksRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'personal_tasks');
@@ -2306,7 +2294,7 @@
                             renderAll();
                         }
                     },
-                    (err) => console.error('Personal tasks sync error:', err)
+                    () => {}
                 );
 
                 const sharedListsRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_lists');
@@ -2322,12 +2310,13 @@
                             }
                             saveLocalState(false);
                             renderAll();
-                            if (!document.getElementById('teamModal').classList.contains('hidden')) {
+                            const tm = document.getElementById('teamModal');
+                            if (tm && !tm.classList.contains('hidden')) {
                                 renderMySharedListsInModal();
                             }
                         }
                     },
-                    (err) => console.error('Shared lists sync error:', err)
+                    () => {}
                 );
 
                 const sharedTasksRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_tasks');
@@ -2348,34 +2337,32 @@
                             renderAll();
                         }
                     },
-                    (err) => console.error('Shared tasks sync error:', err)
+                    () => {}
                 );
             } catch (err) {
-                console.error('Cloud init error:', err);
-                updateSyncBadge(false, 'حالت آفلاین');
+                cloudConnected = false;
+                updateSyncBadge(false, 'ذخیره محلی');
             }
         }
 
         async function syncUserProfile() {
-            if (!db || !currentUser) return;
+            if (!db || !currentUser || !cloudConnected) return;
             try {
                 await setDoc(
                     doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings'),
                     {
                         residence: appState.residence,
                         displayName: appState.displayName,
-                        customCategories: appState.customCategories || [],
+                        categories: getAllCategories(),
                         joinedListIds: appState.joinedListIds
                     },
                     { merge: true }
                 );
-            } catch (err) {
-                console.error('Save profile error:', err);
-            }
+            } catch (err) {}
         }
 
         async function persistTaskToCloud(task) {
-            if (!db || !currentUser) return;
+            if (!db || !currentUser || !cloudConnected) return;
             const list = getVisibleLists().find(l => l.id === task.listId);
             const isShared = list && list.type === 'shared';
             const targetDoc = isShared
@@ -2384,13 +2371,11 @@
 
             try {
                 await setDoc(targetDoc, task);
-            } catch (err) {
-                console.error('Save task error:', err);
-            }
+            } catch (err) {}
         }
 
         async function deleteTaskFromCloud(task) {
-            if (!db || !currentUser || !task) return;
+            if (!db || !currentUser || !task || !cloudConnected) return;
             const list = getVisibleLists().find(l => l.id === task.listId);
             const isShared = list && list.type === 'shared';
             const targetDoc = isShared
@@ -2399,9 +2384,7 @@
 
             try {
                 await deleteDoc(targetDoc);
-            } catch (err) {
-                console.error('Delete task error:', err);
-            }
+            } catch (err) {}
         }
 
         // ================= بررسی دسترسی‌ها بر اساس نقش =================
@@ -2495,6 +2478,7 @@
 
         // ================= راه‌اندازی نقشه Leaflet و ردیابی Geofencing =================
         function initMap() {
+            if (typeof L === 'undefined') return;
             const initialLat = appState.residence ? appState.residence.lat : TEHRAN_CENTER.lat;
             const initialLng = appState.residence ? appState.residence.lng : TEHRAN_CENTER.lng;
 
@@ -2568,6 +2552,42 @@
         }
 
         // ================= جستجوی سریع مکان روی نقشه اصلی =================
+        function cleanPersianAddressForSearch(raw) {
+            return raw
+                .replace(/[،,؛;]/g, ' ')
+                .replace(/(پلاک|واحد|طبقه|زنگ|کد\s*پستی)\s*[:\-]?\s*[\d۰-۹a-zA-Z]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        async function fetchPhotonResults(query) {
+            const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6&lat=32.4279&lon=53.6880`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Photon error');
+            const data = await res.json();
+            if (!data || !Array.isArray(data.features)) return [];
+
+            return data.features.map(f => {
+                const coords = f.geometry && f.geometry.coordinates ? f.geometry.coordinates : [0, 0];
+                const p = f.properties || {};
+                const parts = [p.name, p.street, p.district, p.locality, p.city, p.state, p.country]
+                    .filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+                return {
+                    lat: coords[1],
+                    lon: coords[0],
+                    display_name: normalizeEnglishFallbackToPersian(parts.join('، ') || query)
+                };
+            });
+        }
+
+        async function fetchNominatimResults(query) {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=ir&accept-language=fa&q=${encodeURIComponent(query)}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Nominatim error');
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
+        }
+
         async function quickSearchOnMainMap() {
             const input = document.getElementById('quickMapSearchInput');
             const resultsBox = document.getElementById('quickMapSearchResults');
@@ -2794,7 +2814,7 @@
             syncUserProfile();
             renderResidenceMarker();
             renderHeader();
-            map.setView([lat, lng], 14, { animate: true });
+            if (map) map.setView([lat, lng], 14, { animate: true });
             showToast(`مبدأ حرکت روی «${label}» ثبت شد.`);
 
             if (pendingSmartSort || smartRouteSortEnabled) {
@@ -2807,7 +2827,7 @@
 
         function clearResidence() {
             appState.residence = null;
-            if (residenceMarker) {
+            if (residenceMarker && map) {
                 map.removeLayer(residenceMarker);
                 residenceMarker = null;
             }
@@ -2916,7 +2936,7 @@
             fitAllMarkers();
         }
 
-        // ================= سیستم سورت و فیلتر چندحالته =================
+        // ================= سیستم سورت و فیلتر کشویی =================
         function getTasksForCurrentList() {
             const currentList = getCurrentList();
             const pool = currentList.type === 'shared' ? appState.sharedTasks : appState.personalTasks;
@@ -2950,13 +2970,13 @@
         }
 
         function setTopCategoryFilter(catName) {
-            selectedTopCategoryFilter = selectedTopCategoryFilter === catName ? '' : catName;
+            selectedTopCategoryFilter = catName || '';
             renderTasks();
         }
 
-        function renderTopCategoryFilterBar(baseFilteredTasks) {
-            const bar = document.getElementById('topCategoryFilterBar');
-            if (!bar) return;
+        function renderTopCategoryDropdown(baseFilteredTasks) {
+            const select = document.getElementById('topCategorySelect');
+            if (!select) return;
 
             const categories = getAllCategories();
             const counts = {};
@@ -2965,31 +2985,25 @@
                 counts[c] = (counts[c] || 0) + 1;
             });
 
+            const extraUsedNames = Object.keys(counts).filter(name => !categories.some(c => c.name === name));
             const totalCount = baseFilteredTasks.length;
-            const allActive = selectedTopCategoryFilter === '';
 
-            let html = `
-                <button type="button" onclick="setTopCategoryFilter('')" class="px-2.5 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1 shrink-0 transition ${allActive ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">
-                    <span>همه دسته‌ها</span>
-                    <span class="px-1.5 py-0.2 rounded-md text-[10px] ${allActive ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${toPersianDigits(totalCount)}</span>
-                </button>
-            `;
-
-            html += categories.map(cat => {
+            let optionsHtml = `<option value="" ${selectedTopCategoryFilter === '' ? 'selected' : ''}>همه دسته‌ها (${toPersianDigits(totalCount)})</option>`;
+            optionsHtml += categories.map(cat => {
                 const count = counts[cat.name] || 0;
-                const isSelected = selectedTopCategoryFilter === cat.name;
-                const pal = CATEGORY_PALETTE[cat.color] || CATEGORY_PALETTE.slate;
-                const cls = isSelected ? pal.active : `${pal.chip} hover:opacity-90`;
-                return `
-                    <button type="button" onclick="setTopCategoryFilter('${escapeHtml(cat.name).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 shrink-0 transition ${cls}">
-                        <i class="fa-solid ${escapeHtml(cat.icon)} text-[10px]"></i>
-                        <span>${escapeHtml(cat.name)}</span>
-                        <span class="px-1.5 rounded-md text-[10px] ${isSelected ? 'bg-white/25 text-white' : 'bg-white/80 text-slate-700'}">${toPersianDigits(count)}</span>
-                    </button>
-                `;
+                const sel = selectedTopCategoryFilter === cat.name ? 'selected' : '';
+                return `<option value="${escapeHtml(cat.name)}" ${sel}>${escapeHtml(cat.name)} (${toPersianDigits(count)})</option>`;
             }).join('');
 
-            bar.innerHTML = html;
+            if (extraUsedNames.length > 0) {
+                optionsHtml += extraUsedNames.map(name => {
+                    const count = counts[name] || 0;
+                    const sel = selectedTopCategoryFilter === name ? 'selected' : '';
+                    return `<option value="${escapeHtml(name)}" ${sel}>${escapeHtml(name)} (${toPersianDigits(count)})</option>`;
+                }).join('');
+            }
+
+            select.innerHTML = optionsHtml;
         }
 
         function openSortCriteriaModal() {
@@ -3028,10 +3042,9 @@
                 region: 'بر اساس منطقه / محله',
                 priority: 'بر اساس اولویت انجام',
                 person: 'بر اساس نام شخص',
-                task: 'بر اساس عنوان کار',
-                category: 'بر اساس دسته‌بندی'
+                task: 'بر اساس عنوان کار'
             };
-            showToast(`دسته‌بندی لیست روی «${labels[criteria]}» قرار گرفت.`, 'info');
+            showToast(`معیار فیلتر روی «${labels[criteria]}» قرار گرفت.`, 'info');
         }
 
         function updateDynamicSortDropdown(resetSelection = false) {
@@ -3052,7 +3065,7 @@
                 )).sort((a, b) => a.localeCompare(b, 'fa'));
 
                 select.innerHTML = '<option value="">همه مناطق</option>' +
-                    regions.map(r => `<option value="${escapeHtml(r)}" ${r === prevVal ? 'selected' : ''}>📍 ${escapeHtml(r)}</option>`).join('');
+                    regions.map(r => `<option value="${escapeHtml(r)}" ${r === prevVal ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
             } else if (currentSortCriteria === 'priority') {
                 if (btnLabel) btnLabel.textContent = 'اولویت';
                 if (btnIcon) btnIcon.className = 'fa-solid fa-bolt text-[11px]';
@@ -3072,7 +3085,7 @@
                 )).sort((a, b) => a.localeCompare(b, 'fa'));
 
                 select.innerHTML = '<option value="">همه اشخاص</option>' +
-                    people.map(p => `<option value="${escapeHtml(p)}" ${p === prevVal ? 'selected' : ''}>👤 ${escapeHtml(p)}</option>`).join('');
+                    people.map(p => `<option value="${escapeHtml(p)}" ${p === prevVal ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
             } else if (currentSortCriteria === 'task') {
                 if (btnLabel) btnLabel.textContent = 'کار';
                 if (btnIcon) btnIcon.className = 'fa-solid fa-list-check text-[11px]';
@@ -3082,14 +3095,7 @@
                 )).sort((a, b) => a.localeCompare(b, 'fa'));
 
                 select.innerHTML = '<option value="">همه کارها</option>' +
-                    titles.map(title => `<option value="${escapeHtml(title)}" ${title === prevVal ? 'selected' : ''}>📌 ${escapeHtml(title)}</option>`).join('');
-            } else if (currentSortCriteria === 'category') {
-                if (btnLabel) btnLabel.textContent = 'دسته';
-                if (btnIcon) btnIcon.className = 'fa-solid fa-tags text-[11px]';
-
-                const allCats = getAllCategories().map(c => c.name);
-                select.innerHTML = '<option value="">همه دسته‌ها</option>' +
-                    allCats.map(c => `<option value="${escapeHtml(c)}" ${c === prevVal ? 'selected' : ''}>🏷 ${escapeHtml(c)}</option>`).join('');
+                    titles.map(title => `<option value="${escapeHtml(title)}" ${title === prevVal ? 'selected' : ''}>${escapeHtml(title)}</option>`).join('');
             }
         }
 
@@ -3189,7 +3195,6 @@
             const mobileBadge = document.getElementById('mobilePendingCount');
             if (mobileBadge) mobileBadge.textContent = toPersianDigits(pendingCount);
 
-            // مرحله ۱: فیلتر پایه (وضعیت، امروز، معیار انتخابی، جستجو) برای محاسبه دقیق تعداد در نوار چیپ‌های دسته‌بندی
             const baseFiltered = allListTasks.filter(t => {
                 if (currentStatusFilter === 'pending' && t.completed) return false;
                 if (currentStatusFilter === 'completed' && !t.completed) return false;
@@ -3201,19 +3206,17 @@
                     if (currentSortCriteria === 'priority' && (t.priority || 'normal') !== selectedDynamicVal) return false;
                     if (currentSortCriteria === 'person' && (t.person || '').trim() !== selectedDynamicVal) return false;
                     if (currentSortCriteria === 'task' && (t.title || '').trim() !== selectedDynamicVal) return false;
-                    if (currentSortCriteria === 'category' && (t.category || 'عمومی') !== selectedDynamicVal) return false;
                 }
 
                 if (searchQuery) {
-                    const hay = `${t.title} ${t.address || ''} ${t.description} ${t.person} ${t.category} ${t.postalCode || ''}`.toLowerCase();
+                    const hay = `${t.title} ${t.address || ''} ${t.description} ${t.person} ${t.category}`.toLowerCase();
                     if (!hay.includes(searchQuery)) return false;
                 }
                 return true;
             });
 
-            renderTopCategoryFilterBar(baseFiltered);
+            renderTopCategoryDropdown(baseFiltered);
 
-            // مرحله ۲: اعمال فیلتر دسته‌بندی انتخاب‌شده از نوار چیپ‌های بالا
             let filtered = selectedTopCategoryFilter
                 ? baseFiltered.filter(t => (t.category || 'عمومی') === selectedTopCategoryFilter)
                 : baseFiltered;
@@ -3253,9 +3256,6 @@
                     }
                     if (currentSortCriteria === 'task') {
                         return (a.title || '').localeCompare(b.title || '', 'fa');
-                    }
-                    if (currentSortCriteria === 'category') {
-                        return (a.category || '').localeCompare(b.category || '', 'fa');
                     }
                     const pa = (PRIORITY_META[a.priority] || PRIORITY_META.normal).rank;
                     const pb = (PRIORITY_META[b.priority] || PRIORITY_META.normal).rank;
@@ -3320,7 +3320,6 @@
                             ${task.person ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-medium"><i class="fa-solid fa-user text-[10px] ml-1"></i>${escapeHtml(task.person)}</span>` : ''}
                             ${distKm ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 font-medium"><i class="fa-solid fa-route text-[10px] ml-1"></i>${task._routeOrder ? 'گام بعدی: ' : ''}${toPersianDigits(distKm)} کم</span>` : ''}
                             ${task.geofence > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-violet-50 text-violet-700 font-medium"><i class="fa-solid fa-radar text-[10px] ml-1"></i>${toPersianDigits(task.geofence)} متر</span>` : ''}
-                            ${task.postalCode ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono" dir="ltr">${escapeHtml(task.postalCode)}</span>` : ''}
                             ${task.repeat && task.repeat !== 'بدون تکرار' ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700"><i class="fa-solid fa-repeat text-[10px] ml-1"></i>${escapeHtml(task.repeat)}</span>` : ''}
                         </div>
 
@@ -3404,7 +3403,6 @@
 
                 const marker = L.marker([task.lat, task.lng], { icon }).addTo(markersLayer);
 
-                // نمایش برچسب عنوان دائمی کنار پین‌های فوری یا ایستگاه‌های مسیر بهینه
                 if (!task.completed && (task.priority === 'urgent' || task._routeOrder)) {
                     const shortTitle = task.title.length > 22 ? task.title.slice(0, 22) + '…' : task.title;
                     const prefix = task._routeOrder
@@ -3455,7 +3453,7 @@
             });
         }
 
-        // ================= اشتراک‌گذاری کامل اطلاعات یک کار (کپی مستقیم در حافظه) =================
+        // ================= اشتراک‌گذاری کامل اطلاعات یک کار =================
         function shareTaskDetails(taskId, event) {
             if (event) event.stopPropagation();
             const task = getAllActiveTasks().find(t => t.id === taskId);
@@ -3475,7 +3473,6 @@
                 task.category ? `🏷 دسته‌بندی: ${task.category}` : null,
                 task.person ? `👤 شخص مرتبط: ${task.person}` : null,
                 task.phone ? `📞 تماس: ${task.phone}` : null,
-                task.postalCode ? `📮 کد پستی: ${task.postalCode}` : null,
                 ``,
                 `🗺 مسیریابی در نشان:`,
                 `https://nshn.ir/?lat=${lat}&lng=${lng}`,
@@ -3511,7 +3508,7 @@
             }
 
             setTimeout(() => {
-                map.flyTo([task.lat, task.lng], 15, { duration: 0.7 });
+                if (map) map.flyTo([task.lat, task.lng], 15, { duration: 0.7 });
                 const marker = taskMarkersMap[taskId];
                 if (marker) {
                     setTimeout(() => marker.openPopup(), 400);
@@ -3573,9 +3570,8 @@
             clearVoice();
             toggleCustomCategoryCreator(false);
             closePersianDatePicker();
-            document.getElementById('addressSearchResults').classList.add('hidden');
-            document.getElementById('postalNoticeBox').classList.add('hidden');
-            document.getElementById('reverseGeoSpinner').classList.add('hidden');
+            const spinner = document.getElementById('reverseGeoSpinner');
+            if (spinner) spinner.classList.add('hidden');
 
             if (taskId) {
                 const task = getAllActiveTasks().find(t => t.id === taskId);
@@ -3584,7 +3580,6 @@
                 document.getElementById('taskId').value = task.id;
                 document.getElementById('taskLat').value = task.lat;
                 document.getElementById('taskLng').value = task.lng;
-                document.getElementById('coordDisplay').textContent = `${Number(task.lat).toFixed(4)}, ${Number(task.lng).toFixed(4)}`;
                 document.getElementById('taskTitle').value = task.title || '';
                 document.getElementById('taskAddress').value = task.address || '';
                 document.getElementById('taskDesc').value = task.description || '';
@@ -3595,7 +3590,6 @@
                 document.getElementById('taskRepeat').value = task.repeat || 'بدون تکرار';
                 document.getElementById('taskPerson').value = task.person || '';
                 document.getElementById('taskPhone').value = task.phone || '';
-                document.getElementById('taskPostalCode').value = task.postalCode || '';
                 document.getElementById('taskGeofence').value = String(task.geofence || 0);
 
                 if (!task.address) {
@@ -3622,7 +3616,6 @@
                 document.getElementById('taskId').value = '';
                 document.getElementById('taskLat').value = finalLat;
                 document.getElementById('taskLng').value = finalLng;
-                document.getElementById('coordDisplay').textContent = `${Number(finalLat).toFixed(4)}, ${Number(finalLng).toFixed(4)}`;
                 document.getElementById('taskDate').value = getTodayPersianDateStr();
                 document.getElementById('taskPriority').value = 'normal';
                 renderCategoryChips(selectedTopCategoryFilter || 'عمومی');
@@ -3667,7 +3660,6 @@
                 repeat: document.getElementById('taskRepeat').value,
                 person: document.getElementById('taskPerson').value.trim(),
                 phone: document.getElementById('taskPhone').value.trim(),
-                postalCode: document.getElementById('taskPostalCode').value.trim(),
                 geofence: parseInt(document.getElementById('taskGeofence').value, 10) || 0,
                 completed: existingTask ? existingTask.completed : false,
                 completedBy: existingTask ? existingTask.completedBy : null,
@@ -3845,15 +3837,13 @@
                 showToast('لیست مشترک حذف شد.');
 
                 await syncUserProfile();
-                if (db && currentUser) {
+                if (db && currentUser && cloudConnected) {
                     try {
                         await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', listIdToRemove));
                         for (const t of tasksInList) {
                             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_tasks', t.id));
                         }
-                    } catch (e) {
-                        console.error('Delete shared list cloud error:', e);
-                    }
+                    } catch (e) {}
                 }
                 return;
             }
@@ -3878,7 +3868,7 @@
             await deleteTaskFromCloud(task);
         }
 
-        // ================= مکان‌یابی داخل فرم =================
+        // ================= دریافت موقعیت فعلی برای فرم =================
         function useCurrentLocationForTask() {
             if (!navigator.geolocation) {
                 showToast('مرورگر شما از GPS پشتیبانی نمی‌کند.', 'error');
@@ -3891,132 +3881,12 @@
                     const lng = pos.coords.longitude;
                     document.getElementById('taskLat').value = lat;
                     document.getElementById('taskLng').value = lng;
-                    document.getElementById('coordDisplay').textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
                     fetchReverseGeocodedAddress(lat, lng);
                     if (map) map.flyTo([lat, lng], 15, { duration: 0.7 });
                     showToast('موقعیت فعلی و آدرس آن روی فرم ثبت شد.');
                 },
                 () => showToast('دسترسی به موقعیت فعلی ممکن نشد.', 'error')
             );
-        }
-
-        function cleanPersianAddressForSearch(raw) {
-            return raw
-                .replace(/[،,؛;]/g, ' ')
-                .replace(/(پلاک|واحد|طبقه|زنگ|کد\s*پستی)\s*[:\-]?\s*[\d۰-۹a-zA-Z]+/g, ' ')
-                .replace(/\s+/g, ' ')
-                .trim();
-        }
-
-        async function fetchPhotonResults(query) {
-            const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6&lat=32.4279&lon=53.6880`;
-            const res = await fetch(url);
-            if (!res.ok) throw new Error('Photon error');
-            const data = await res.json();
-            if (!data || !Array.isArray(data.features)) return [];
-
-            return data.features.map(f => {
-                const coords = f.geometry && f.geometry.coordinates ? f.geometry.coordinates : [0, 0];
-                const p = f.properties || {};
-                const parts = [p.name, p.street, p.district, p.locality, p.city, p.state, p.country]
-                    .filter((v, idx, arr) => v && arr.indexOf(v) === idx);
-                return {
-                    lat: coords[1],
-                    lon: coords[0],
-                    display_name: normalizeEnglishFallbackToPersian(parts.join('، ') || query)
-                };
-            });
-        }
-
-        async function fetchNominatimResults(query) {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=ir&accept-language=fa&q=${encodeURIComponent(query)}`;
-            const res = await fetch(url);
-            if (!res.ok) throw new Error('Nominatim error');
-            const data = await res.json();
-            return Array.isArray(data) ? data : [];
-        }
-
-        async function searchAddressOnMap() {
-            const query = document.getElementById('taskAddressSearch').value.trim();
-            const resultsBox = document.getElementById('addressSearchResults');
-            const postalNotice = document.getElementById('postalNoticeBox');
-
-            resultsBox.classList.add('hidden');
-            postalNotice.classList.add('hidden');
-
-            if (!query) {
-                showToast('نام شهر، محله، خیابان یا مختصات را وارد کنید.', 'error');
-                return;
-            }
-
-            const normalizedCoords = query.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-            const coordMatch = normalizedCoords.match(/^(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)$/);
-            if (coordMatch) {
-                const lat = parseFloat(coordMatch[1]);
-                const lng = parseFloat(coordMatch[2]);
-                if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-                    selectAddressResult(lat, lng, '');
-                    fetchReverseGeocodedAddress(lat, lng);
-                    return;
-                }
-            }
-
-            const normalizedDigits = normalizedCoords.replace(/[-\s]/g, '');
-            if (/^\d{10}$/.test(normalizedDigits)) {
-                document.getElementById('taskPostalCode').value = normalizedDigits;
-                postalNotice.classList.remove('hidden');
-                return;
-            }
-
-            const cleanedQuery = cleanPersianAddressForSearch(query) || query;
-
-            try {
-                showToast('در حال جستجو روی نقشه...', 'info');
-                let results = [];
-
-                try {
-                    results = await fetchNominatimResults(cleanedQuery);
-                } catch (e) {
-                    results = [];
-                }
-
-                if (results.length === 0) {
-                    try {
-                        results = await fetchPhotonResults(cleanedQuery);
-                    } catch (e2) {
-                        results = [];
-                    }
-                }
-
-                if (results.length === 0) {
-                    showToast('نتیجه‌ای پیدا نشد؛ نام شهر و خیابان اصلی را ساده‌تر بنویسید.', 'error');
-                    return;
-                }
-
-                resultsBox.innerHTML = results.map(item => `
-                    <button type="button" onclick="selectAddressResult(${item.lat}, ${item.lon}, '${escapeHtml(item.display_name).replace(/'/g, "\\'")}')" class="w-full text-right p-2.5 hover:bg-blue-50 text-[11px] text-slate-700 transition flex items-start gap-2">
-                        <i class="fa-solid fa-location-dot text-blue-600 mt-0.5 shrink-0"></i>
-                        <span class="line-clamp-2">${escapeHtml(item.display_name)}</span>
-                    </button>
-                `).join('');
-                resultsBox.classList.remove('hidden');
-            } catch (err) {
-                showToast('لطفاً اتصال اینترنت را بررسی کنید یا نقطه را مستقیم روی نقشه بزنید.', 'error');
-            }
-        }
-
-        function selectAddressResult(lat, lng, displayName) {
-            document.getElementById('taskLat').value = lat;
-            document.getElementById('taskLng').value = lng;
-            document.getElementById('coordDisplay').textContent = `${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}`;
-            const addressInput = document.getElementById('taskAddress');
-            const rawSearch = document.getElementById('taskAddressSearch').value.trim();
-            if (displayName || rawSearch) {
-                addressInput.value = displayName || rawSearch;
-            }
-            document.getElementById('addressSearchResults').classList.add('hidden');
-            if (map) map.flyTo([lat, lng], 15, { duration: 0.7 });
-            showToast('موقعیت انتخاب‌شده و آدرس آن تنظیم شد.');
         }
 
         // ================= پیوست عکس و ضبط ویس =================
@@ -4152,7 +4022,7 @@
             const roleSec = document.getElementById('roleSimulatorSection');
 
             document.getElementById('userDisplayNameInput').value = appState.displayName || '';
-            if (currentUser && firebaseConfig) {
+            if (currentUser && firebaseConfig && cloudConnected) {
                 document.getElementById('fullUserIdDisplay').textContent = `متصل به سرور (${firebaseConfig.projectId}) • شناسه: ${currentUser.uid.slice(0, 8)}...`;
             }
 
@@ -4258,12 +4128,10 @@
             list.name = newName;
             saveLocalState();
 
-            if (db && currentUser) {
+            if (db && currentUser && cloudConnected) {
                 try {
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', listId), list, { merge: true });
-                } catch (e) {
-                    console.error('Update shared list error:', e);
-                }
+                } catch (e) {}
             }
 
             closeEditListModal();
@@ -4318,9 +4186,7 @@
                 saveLocalState();
                 history.replaceState(null, '', window.location.pathname + window.location.search);
                 showToast(`لیست مشترک «${incomingList.name}» با موفقیت وارد شد.`);
-            } catch (e) {
-                console.error('Share link parse error:', e);
-            }
+            } catch (e) {}
         }
 
         function switchListFromModal(listId) {
@@ -4368,7 +4234,7 @@
             input.value = '';
             saveLocalState();
 
-            if (db && currentUser) {
+            if (db && currentUser && cloudConnected) {
                 try {
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', newId), newList);
                     await syncUserProfile();
@@ -4443,7 +4309,7 @@
         async function resetDefaultCloudConfig() {
             safeRemoveStorage(CLOUD_CONFIG_KEY);
             document.getElementById('cloudConfigBox').classList.add('hidden');
-            showToast('اتصال به سرور پیش‌فرض neshankar-8a8a7 برقرار شد.', 'info');
+            showToast('تنظیمات سرور به حالت پیش‌فرض بازگشت.', 'info');
             await initCloudSync();
         }
 
@@ -4499,7 +4365,6 @@
                 'ساعت',
                 'شخص مرتبط',
                 'شماره تماس',
-                'کد پستی',
                 'عرض جغرافیایی (Lat)',
                 'طول جغرافیایی (Lng)',
                 'انجام‌شده توسط',
@@ -4525,7 +4390,6 @@
                     t.time || '',
                     t.person || '',
                     t.phone || '',
-                    t.postalCode || '',
                     t.lat || '',
                     t.lng || '',
                     t.completedBy || '',
@@ -4900,7 +4764,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                 appState.residence = null;
                 appState.activeListId = 'personal';
                 appState.lastBackupAt = null;
-                appState.customCategories = [];
+                appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
             }
 
             saveLocalState();
@@ -4909,7 +4773,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             renderAll();
             document.getElementById('authPasswordInput').value = '';
             openAccountModal();
-            showToast(`حساب «${appState.displayName}» ساخته شد و در سرور ذخیره گردید.`);
+            showToast(`حساب «${appState.displayName}» ساخته شد و ذخیره گردید.`);
         }
 
         async function loginAccount() {
@@ -4924,7 +4788,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             const accounts = getStoredAccounts();
             let acc = accounts[rawUser];
 
-            if (!acc && db && currentUser) {
+            if (!acc && db && currentUser && cloudConnected) {
                 try {
                     const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'user_accounts', rawUser));
                     if (snap.exists()) {
@@ -4945,7 +4809,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                         appState.currentUsername = rawUser;
                         appState.displayName = data.displayName || rawUser;
                         appState.residence = data.residence || null;
-                        appState.customCategories = Array.isArray(data.customCategories) ? data.customCategories : [];
+                        if (Array.isArray(data.categories) && data.categories.length > 0) appState.categories = data.categories;
                         appState.joinedListIds = Array.isArray(data.joinedListIds) ? data.joinedListIds : ['team-exec'];
                         appState.personalTasks = data.personalTasksJson ? JSON.parse(data.personalTasksJson) : [];
                         saveLocalState();
@@ -4956,9 +4820,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                         showToast(`خوش آمدید ${appState.displayName}! اطلاعات شما از سرور بازیابی شد.`);
                         return;
                     }
-                } catch (err) {
-                    console.error('Cloud login check error:', err);
-                }
+                } catch (err) {}
             }
 
             if (!acc) {
@@ -4975,14 +4837,14 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             loadLocalState(rawUser);
             if (!appState.displayName) appState.displayName = acc.displayName || rawUser;
 
-            if (db && currentUser) {
+            if (db && currentUser && cloudConnected) {
                 try {
                     const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'user_accounts', rawUser));
                     if (snap.exists()) {
                         const data = snap.data();
                         if (data.personalTasksJson) appState.personalTasks = JSON.parse(data.personalTasksJson);
                         if (data.residence !== undefined) appState.residence = data.residence;
-                        if (Array.isArray(data.customCategories)) appState.customCategories = data.customCategories;
+                        if (Array.isArray(data.categories) && data.categories.length > 0) appState.categories = data.categories;
                         if (Array.isArray(data.joinedListIds)) appState.joinedListIds = data.joinedListIds;
                         saveLocalState(false);
                     }
@@ -5018,7 +4880,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                 username: appState.currentUsername || 'guest',
                 displayName: appState.displayName || '',
                 residence: appState.residence || null,
-                customCategories: appState.customCategories || [],
+                categories: getAllCategories(),
                 activeListId: appState.activeListId || 'personal',
                 joinedListIds: appState.joinedListIds || ['team-exec'],
                 allPublicLists: appState.allPublicLists || [defaultSharedList],
@@ -5074,7 +4936,9 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
 
                     appState.displayName = data.displayName !== undefined ? data.displayName : appState.displayName;
                     appState.residence = data.residence !== undefined ? data.residence : null;
-                    appState.customCategories = Array.isArray(data.customCategories) ? data.customCategories : [];
+                    if (Array.isArray(data.categories) && data.categories.length > 0) {
+                        appState.categories = data.categories;
+                    }
                     appState.activeListId = data.activeListId || 'personal';
                     if (Array.isArray(data.joinedListIds) && data.joinedListIds.length > 0) {
                         appState.joinedListIds = data.joinedListIds;
@@ -5239,7 +5103,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                 btnMap.classList.remove('text-slate-500');
                 btnList.classList.remove('text-blue-600', 'font-semibold');
                 btnList.classList.add('text-slate-500');
-                setTimeout(() => map.invalidateSize(), 100);
+                setTimeout(() => { if (map) map.invalidateSize(); }, 100);
             }
         }
 
@@ -5315,9 +5179,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                     deferredInstallPrompt = null;
                     showToast('اپلیکیشن نشان‌کار با موفقیت نصب شد!');
                 });
-            } catch (err) {
-                console.error('PWA init error:', err);
-            }
+            } catch (err) {}
         }
 
         async function triggerPwaInstall() {
@@ -5362,10 +5224,11 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             setTopCategoryFilter,
             exportTasksToExcelCSV,
             selectTaskCategory,
+            deleteCategoryItem,
+            restoreDefaultCategories,
             toggleCustomCategoryCreator,
             renderCustomCategoryPickers,
             saveNewCustomCategory,
-            deleteCustomCategory,
             openSortCriteriaModal,
             closeSortCriteriaModal,
             selectSortCriteria,
@@ -5413,8 +5276,6 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             saveTask,
             refreshAddressFromCurrentCoords,
             useCurrentLocationForTask,
-            searchAddressOnMap,
-            selectAddressResult,
             handlePhotoUpload,
             clearPhoto,
             toggleVoiceRecording,
