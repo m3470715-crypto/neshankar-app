@@ -254,7 +254,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 text-[11px] text-slate-500 flex-wrap">
                     <span id="listTypeBadge" class="inline-flex items-center gap-1"></span>
-                    <button id="headerInviteCodeBtn" onclick="copyCurrentListInviteCode()" title="کلیک برای کپی کد دعوت" class="hidden items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-mono font-bold transition cursor-pointer">
+                    <button type="button" id="headerInviteCodeBtn" onclick="copyCurrentListInviteCode()" title="کلیک برای کپی کد دعوت" class="hidden items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-mono font-bold transition cursor-pointer">
                         <i class="fa-regular fa-copy text-[10px]"></i>
                         <span id="headerInviteCodeText" dir="ltr"></span>
                     </button>
@@ -269,19 +269,19 @@
 
         <!-- دکمه‌های عملیاتی بالا -->
         <div class="flex items-center gap-1.5 shrink-0">
-            <button id="headerAddBtn" onclick="openTaskModal()" class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
+            <button type="button" id="headerAddBtn" onclick="openTaskModal()" class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
                 <i class="fa-solid fa-plus"></i>
                 <span class="hidden sm:inline">کار جدید</span>
             </button>
 
             <div class="relative" id="headerMenuWrapper">
-                <button id="headerMenuBtn" onclick="toggleHeaderMenu(event)" title="منو و تنظیمات" class="p-2.5 sm:px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-slate-700 transition flex items-center gap-1.5 text-xs font-semibold">
+                <button type="button" id="headerMenuBtn" onclick="toggleHeaderMenu(event)" title="منو و تنظیمات" class="p-2.5 sm:px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-slate-700 transition flex items-center gap-1.5 text-xs font-semibold">
                     <i class="fa-solid fa-bars text-sm"></i>
                     <span class="hidden sm:inline">منو</span>
                 </button>
 
                 <div id="headerMenuDropdown" class="hidden absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-2xl border border-slate-200/80 py-2 z-50 overflow-hidden">
-                    <button onclick="closeHeaderMenu(); openAccountModal()" class="w-full px-3.5 py-2.5 hover:bg-emerald-50/70 text-right flex items-center gap-3 transition">
+                    <button type="button" onclick="closeHeaderMenu(); openAccountModal()" class="w-full px-3.5 py-2.5 hover:bg-emerald-50/70 text-right flex items-center gap-3 transition">
                         <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-user-shield text-sm"></i>
                         </span>
@@ -291,7 +291,7 @@
                         </div>
                     </button>
 
-                    <button onclick="closeHeaderMenu(); openStatsModal()" class="w-full px-3.5 py-2.5 hover:bg-violet-50/70 text-right flex items-center gap-3 transition">
+                    <button type="button" onclick="closeHeaderMenu(); openStatsModal()" class="w-full px-3.5 py-2.5 hover:bg-violet-50/70 text-right flex items-center gap-3 transition">
                         <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-chart-pie text-sm"></i>
                         </span>
@@ -301,7 +301,7 @@
                         </div>
                     </button>
 
-                    <button onclick="closeHeaderMenu(); openResidenceModal()" class="w-full px-3.5 py-2.5 hover:bg-amber-50/70 text-right flex items-center gap-3 transition">
+                    <button type="button" onclick="closeHeaderMenu(); openResidenceModal()" class="w-full px-3.5 py-2.5 hover:bg-amber-50/70 text-right flex items-center gap-3 transition">
                         <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-house text-sm"></i>
                         </span>
@@ -313,7 +313,7 @@
 
                     <div class="my-1.5 border-t border-slate-100"></div>
 
-                    <button onclick="closeHeaderMenu(); openTeamModal()" class="w-full px-3.5 py-2.5 hover:bg-indigo-50/70 text-right flex items-center gap-3 transition">
+                    <button type="button" onclick="closeHeaderMenu(); openTeamModal()" class="w-full px-3.5 py-2.5 hover:bg-indigo-50/70 text-right flex items-center gap-3 transition">
                         <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-users text-sm"></i>
                         </span>
@@ -325,7 +325,7 @@
 
                     <div class="my-1.5 border-t border-slate-100"></div>
 
-                    <button onclick="toggleThemeMode()" class="w-full px-3.5 py-2.5 hover:bg-slate-100 text-right flex items-center justify-between gap-2 transition">
+                    <button type="button" onclick="toggleThemeMode()" class="w-full px-3.5 py-2.5 hover:bg-slate-100 text-right flex items-center justify-between gap-2 transition">
                         <div class="flex items-center gap-3 min-w-0">
                             <span id="themeMenuIconWrap" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                                 <i id="themeMenuIcon" class="fa-solid fa-moon text-sm"></i>
@@ -342,7 +342,7 @@
 
                     <div class="my-1.5 border-t border-slate-100"></div>
 
-                    <button id="installAppMenuBtn" onclick="closeHeaderMenu(); triggerPwaInstall()" class="w-full px-3.5 py-2.5 hover:bg-blue-50/70 text-right flex items-center gap-3 transition">
+                    <button type="button" id="installAppMenuBtn" onclick="closeHeaderMenu(); triggerPwaInstall()" class="w-full px-3.5 py-2.5 hover:bg-blue-50/70 text-right flex items-center gap-3 transition">
                         <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-mobile-screen-button text-sm"></i>
                         </span>
@@ -367,7 +367,7 @@
                         <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                         <input id="searchInput" type="text" oninput="renderTasks()" placeholder="جستجو در عنوان، آدرس، شخص..." class="w-full pr-9 pl-3 py-2 bg-slate-100 border border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-sm focus:outline-none transition">
                     </div>
-                    <button id="smartSortBtn" onclick="toggleSmartRouteSort()" title="مرتب‌سازی هوشمند بر اساس نزدیک‌ترین مسیر" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
+                    <button type="button" id="smartSortBtn" onclick="toggleSmartRouteSort()" title="مرتب‌سازی هوشمند بر اساس نزدیک‌ترین مسیر" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
                         <i class="fa-solid fa-route text-blue-600"></i>
                         <span class="hidden sm:inline">نزدیک‌ترین</span>
                     </button>
@@ -375,20 +375,18 @@
 
                 <!-- نوار وضعیت + انتخاب معیار سورت/فیلتر با پنجره بازشونده -->
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                    <button onclick="setStatusFilter('all')" data-status="all" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white shrink-0 transition">همه</button>
-                    <button onclick="setStatusFilter('pending')" data-status="pending" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌نشده</button>
-                    <button onclick="setStatusFilter('completed')" data-status="completed" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌شده</button>
+                    <button type="button" onclick="setStatusFilter('all')" data-status="all" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white shrink-0 transition">همه</button>
+                    <button type="button" onclick="setStatusFilter('pending')" data-status="pending" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌نشده</button>
+                    <button type="button" onclick="setStatusFilter('completed')" data-status="completed" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌شده</button>
 
                     <div class="h-4 w-[1px] bg-slate-300 mx-0.5 shrink-0"></div>
 
-                    <!-- دکمه آیکون‌دار برای باز کردن پنجره انتخاب نوع سورت/فیلتر -->
                     <button type="button" onclick="openSortCriteriaModal()" title="انتخاب معیار فیلتر و مرتب‌سازی (منطقه، شخص، کار...)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
                         <i id="sortCriteriaIcon" class="fa-solid fa-map-location-dot text-[11px]"></i>
                         <span id="sortCriteriaBtnLabel">بر اساس منطقه</span>
                         <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
                     </button>
 
-                    <!-- کادر انتخاب مقادیر پویا -->
                     <select id="dynamicSortValueSelect" onchange="renderTasks()" class="bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-lg focus:outline-none shrink-0 cursor-pointer max-w-[145px] truncate">
                         <option value="">همه مناطق</option>
                     </select>
@@ -400,8 +398,8 @@
                         <span id="smartSortSourceText" class="truncate font-medium">مرتب‌شده از: محل اقامت من</span>
                     </span>
                     <div class="flex items-center gap-2 shrink-0">
-                        <button onclick="openResidenceModal()" class="px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100 font-semibold transition">تغییر مبدأ</button>
-                        <button onclick="toggleSmartRouteSort()" class="text-slate-500 hover:text-red-600 font-semibold">لغو</button>
+                        <button type="button" onclick="openResidenceModal()" class="px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100 font-semibold transition">تغییر مبدأ</button>
+                        <button type="button" onclick="toggleSmartRouteSort()" class="text-slate-500 hover:text-red-600 font-semibold">لغو</button>
                     </div>
                 </div>
             </div>
@@ -425,15 +423,15 @@
                         <i class="fa-solid fa-house animate-bounce"></i>
                         <span>حالت انتخاب محل اقامت: روی موقعیت منزل یا مبدأ خود روی نقشه بزنید</span>
                     </span>
-                    <button onclick="cancelPickResidenceMode()" class="px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold transition shrink-0">لغو</button>
+                    <button type="button" onclick="cancelPickResidenceMode()" class="px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold transition shrink-0">لغو</button>
                 </div>
             </div>
 
             <div class="absolute bottom-20 lg:bottom-6 left-3 z-10 flex flex-col gap-2">
-                <button onclick="locateUserOnMap()" title="موقعیت فعلی من" class="w-11 h-11 rounded-2xl bg-white shadow-lg border border-slate-200 text-slate-700 hover:text-blue-600 flex items-center justify-center transition active:scale-95">
+                <button type="button" onclick="locateUserOnMap()" title="موقعیت فعلی من" class="w-11 h-11 rounded-2xl bg-white shadow-lg border border-slate-200 text-slate-700 hover:text-blue-600 flex items-center justify-center transition active:scale-95">
                     <i class="fa-solid fa-location-crosshairs text-lg"></i>
                 </button>
-                <button onclick="fitAllMarkers()" title="نمایش همه پین‌ها" class="w-11 h-11 rounded-2xl bg-white shadow-lg border border-slate-200 text-slate-700 hover:text-blue-600 flex items-center justify-center transition active:scale-95">
+                <button type="button" onclick="fitAllMarkers()" title="نمایش همه پین‌ها" class="w-11 h-11 rounded-2xl bg-white shadow-lg border border-slate-200 text-slate-700 hover:text-blue-600 flex items-center justify-center transition active:scale-95">
                     <i class="fa-solid fa-expand text-base"></i>
                 </button>
             </div>
@@ -448,26 +446,26 @@
 
     <!-- نوار ناوبری پایین مخصوص موبایل -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 px-4 py-2 flex items-center justify-around z-30 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
-        <button onclick="switchMobileTab('map')" id="tabBtnMap" class="flex flex-col items-center gap-0.5 text-blue-600 font-semibold text-xs px-4 py-1 rounded-xl">
+        <button type="button" onclick="switchMobileTab('map')" id="tabBtnMap" class="flex flex-col items-center gap-0.5 text-blue-600 font-semibold text-xs px-4 py-1 rounded-xl">
             <i class="fa-solid fa-map-location-dot text-lg"></i>
             <span>نقشه</span>
         </button>
-        <button onclick="switchMobileTab('list')" id="tabBtnList" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-4 py-1 rounded-xl relative">
+        <button type="button" onclick="switchMobileTab('list')" id="tabBtnList" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-4 py-1 rounded-xl relative">
             <i class="fa-solid fa-list-check text-lg"></i>
             <span>لیست کارها</span>
             <span id="mobilePendingCount" class="absolute -top-0.5 right-2 bg-blue-600 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
         </button>
-        <button onclick="openTeamModal()" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-4 py-1 rounded-xl">
+        <button type="button" onclick="openTeamModal()" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-4 py-1 rounded-xl">
             <i class="fa-solid fa-users-gear text-lg"></i>
             <span>تیم</span>
         </button>
-        <button onclick="openAccountModal()" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-4 py-1 rounded-xl">
+        <button type="button" onclick="openAccountModal()" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-4 py-1 rounded-xl">
             <i class="fa-solid fa-user-shield text-lg"></i>
             <span>حساب و بکاپ</span>
         </button>
     </nav>
 
-    <!-- ================= مودال انتخاب معیار سورت و فیلتر (منطقه، شخص، کار، دسته‌بندی) ================= -->
+    <!-- ================= مودال انتخاب معیار سورت و فیلتر ================= -->
     <div id="sortCriteriaModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
@@ -600,7 +598,7 @@
                     </div>
                 </div>
 
-                <!-- عنوان، آدرس دقیق (خودکار فارسی + قابل ویرایش) و توضیحات جداگانه -->
+                <!-- عنوان، آدرس دقیق و توضیحات -->
                 <div class="space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">عنوان کار *</label>
@@ -744,7 +742,7 @@
                     <h3 class="font-bold text-base text-slate-800">انتخاب مسیریاب</h3>
                     <p id="navTaskTitle" class="text-xs text-slate-500 mt-0.5 truncate max-w-[240px]"></p>
                 </div>
-                <button onclick="closeNavModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                <button type="button" onclick="closeNavModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -786,7 +784,7 @@
                     <i class="fa-solid fa-users-gear text-indigo-600"></i>
                     <span>لیست‌های اشتراکی و سطوح دسترسی</span>
                 </h3>
-                <button onclick="closeTeamModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <button type="button" onclick="closeTeamModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -797,7 +795,7 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">نام نمایشی شما در لیست‌های مشترک</label>
                         <div class="flex gap-2">
                             <input id="userDisplayNameInput" type="text" placeholder="مثلاً: علی رضایی" class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:border-indigo-500 focus:outline-none">
-                            <button onclick="saveUserDisplayName()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0">
+                            <button type="button" onclick="saveUserDisplayName()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0">
                                 ذخیره
                             </button>
                         </div>
@@ -806,13 +804,13 @@
                     <div class="pt-2 border-t border-slate-200/70 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] text-slate-600 font-semibold">وضعیت همگام‌سازی بین گوشی‌ها:</span>
-                            <button onclick="toggleCloudConfigBox()" class="text-[11px] text-indigo-600 hover:text-indigo-800 font-bold">
+                            <button type="button" onclick="toggleCloudConfigBox()" class="text-[11px] text-indigo-600 hover:text-indigo-800 font-bold">
                                 <i class="fa-solid fa-cloud-arrow-up ml-1"></i>تنظیمات سرور ابری
                             </button>
                         </div>
                         <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px]">
                             <span id="fullUserIdDisplay" class="text-slate-600 truncate">در حال اتصال به سرور ابری...</span>
-                            <button onclick="copyUserId()" class="text-indigo-600 hover:text-indigo-800 font-bold shrink-0">کپی</button>
+                            <button type="button" onclick="copyUserId()" class="text-indigo-600 hover:text-indigo-800 font-bold shrink-0">کپی</button>
                         </div>
 
                         <div id="cloudConfigBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 space-y-2">
@@ -821,8 +819,8 @@
                             </p>
                             <textarea id="cloudConfigInput" rows="3" dir="ltr" placeholder='const firebaseConfig = { apiKey: "...", projectId: "..." };' class="w-full p-2 bg-white border border-indigo-200 rounded-lg text-[11px] font-mono text-left focus:outline-none"></textarea>
                             <div class="flex gap-2">
-                                <button onclick="saveCloudConfig()" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">اتصال به سرور</button>
-                                <button onclick="resetDefaultCloudConfig()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-semibold">سرور پیش‌فرض</button>
+                                <button type="button" onclick="saveCloudConfig()" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">اتصال به سرور</button>
+                                <button type="button" onclick="resetDefaultCloudConfig()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-semibold">سرور پیش‌فرض</button>
                             </div>
                         </div>
                     </div>
@@ -841,7 +839,7 @@
                     <label class="block text-xs font-bold text-indigo-900">ساخت لیست مشترک جدید</label>
                     <div class="flex gap-2">
                         <input id="newListNameInput" type="text" placeholder="نام تیم یا پروژه (مثلاً: تیم فروش)" class="flex-1 px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs focus:border-indigo-500 focus:outline-none">
-                        <button onclick="createSharedList()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
+                        <button type="button" onclick="createSharedList()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
                             ساخت لیست
                         </button>
                     </div>
@@ -851,7 +849,7 @@
                     <label class="block text-xs font-bold text-slate-700">عضویت در لیست مشترک دیگران</label>
                     <div class="flex gap-2">
                         <input id="joinListCodeInput" type="text" dir="ltr" placeholder="کد دعوت (مثلاً: NK-TEAM-842)" class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-left font-mono focus:border-blue-500 focus:outline-none">
-                        <button onclick="joinSharedListByCode()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shrink-0">
+                        <button type="button" onclick="joinSharedListByCode()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shrink-0">
                             عضویت
                         </button>
                     </div>
@@ -860,19 +858,19 @@
                 <div id="roleSimulatorSection" class="hidden space-y-2 pt-1 border-t border-slate-100">
                     <div class="text-xs font-bold text-slate-700">تست سطح دسترسی شما در این لیست مشترک:</div>
                     <div class="grid grid-cols-2 gap-2">
-                        <button onclick="setSimulatedRole('admin')" data-role="admin" class="role-btn p-2.5 rounded-xl border text-right transition">
+                        <button type="button" onclick="setSimulatedRole('admin')" data-role="admin" class="role-btn p-2.5 rounded-xl border text-right transition">
                             <div class="font-bold text-xs text-slate-800">مدیر (Admin)</div>
                             <div class="text-[10px] text-slate-500">دسترسی کامل به ثبت، ویرایش و حذف</div>
                         </button>
-                        <button onclick="setSimulatedRole('collaborator')" data-role="collaborator" class="role-btn p-2.5 rounded-xl border text-right transition">
+                        <button type="button" onclick="setSimulatedRole('collaborator')" data-role="collaborator" class="role-btn p-2.5 rounded-xl border text-right transition">
                             <div class="font-bold text-xs text-slate-800">همکار (Collaborator)</div>
                             <div class="text-[10px] text-slate-500">ثبت، ویرایش و تیک انجام کار</div>
                         </button>
-                        <button onclick="setSimulatedRole('executor')" data-role="executor" class="role-btn p-2.5 rounded-xl border text-right transition">
+                        <button type="button" onclick="setSimulatedRole('executor')" data-role="executor" class="role-btn p-2.5 rounded-xl border text-right transition">
                             <div class="font-bold text-xs text-slate-800">مجری (Executor)</div>
                             <div class="text-[10px] text-slate-500">فقط مشاهده و زدن تیک انجام کار</div>
                         </button>
-                        <button onclick="setSimulatedRole('viewer')" data-role="viewer" class="role-btn p-2.5 rounded-xl border text-right transition">
+                        <button type="button" onclick="setSimulatedRole('viewer')" data-role="viewer" class="role-btn p-2.5 rounded-xl border text-right transition">
                             <div class="font-bold text-xs text-slate-800">مشاهده‌گر (Viewer)</div>
                             <div class="text-[10px] text-slate-500">فقط مشاهده و مسیریابی</div>
                         </button>
@@ -892,7 +890,7 @@
                     </span>
                     <span>تنظیم محل اقامت / مبدأ</span>
                 </h3>
-                <button onclick="closeResidenceModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <button type="button" onclick="closeResidenceModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -902,7 +900,7 @@
                     <div class="font-bold text-amber-900" id="savedResidenceName">محل اقامت من</div>
                     <div class="font-mono text-[11px] text-amber-700 mt-0.5" dir="ltr" id="savedResidenceCoords"></div>
                 </div>
-                <button onclick="clearResidence()" class="px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50 font-semibold">حذف</button>
+                <button type="button" onclick="clearResidence()" class="px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50 font-semibold">حذف</button>
             </div>
 
             <div>
@@ -911,11 +909,11 @@
             </div>
 
             <div class="space-y-2">
-                <button onclick="startPickResidenceOnMap()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition">
+                <button type="button" onclick="startPickResidenceOnMap()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition">
                     <i class="fa-solid fa-map-pin"></i>
                     <span>انتخاب مستقیم روی نقشه</span>
                 </button>
-                <button onclick="setResidenceFromGPS()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                <button type="button" onclick="setResidenceFromGPS()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
                     <i class="fa-solid fa-location-crosshairs"></i>
                     <span>ثبت از موقعیت فعلی (GPS)</span>
                 </button>
@@ -937,11 +935,11 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="copyStatsReport()" title="کپی گزارش متنی" class="px-3 py-1.5 rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-800 text-xs font-bold flex items-center gap-1.5 transition">
+                    <button type="button" onclick="copyStatsReport()" title="کپی گزارش متنی" class="px-3 py-1.5 rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-800 text-xs font-bold flex items-center gap-1.5 transition">
                         <i class="fa-regular fa-copy"></i>
                         <span class="hidden sm:inline">کپی گزارش</span>
                     </button>
-                    <button onclick="closeStatsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <button type="button" onclick="closeStatsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
@@ -949,10 +947,10 @@
 
             <div class="p-5 overflow-y-auto custom-scroll space-y-5 bg-slate-50/60">
                 <div class="flex items-center justify-between gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
-                    <button id="statsScopeCurrentBtn" onclick="setStatsScope('current')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm transition">
+                    <button type="button" id="statsScopeCurrentBtn" onclick="setStatsScope('current')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm transition">
                         لیست فعلی
                     </button>
-                    <button id="statsScopeAllBtn" onclick="setStatsScope('all')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+                    <button type="button" id="statsScopeAllBtn" onclick="setStatsScope('all')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
                         همه لیست‌ها (کل کارها)
                     </button>
                 </div>
@@ -1096,7 +1094,7 @@
                     </span>
                     <span>حساب کاربری و بکاپ اطلاعات</span>
                 </h3>
-                <button onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -1113,7 +1111,7 @@
                                 <div class="text-[11px] text-emerald-700 font-mono truncate" dir="ltr" id="activeUserHandle">@user</div>
                             </div>
                         </div>
-                        <button onclick="logoutAccount()" class="px-3 py-1.5 rounded-xl bg-white border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold transition shrink-0">
+                        <button type="button" onclick="logoutAccount()" class="px-3 py-1.5 rounded-xl bg-white border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold transition shrink-0">
                             خروج
                         </button>
                     </div>
@@ -1198,7 +1196,7 @@
                     <i class="fa-solid fa-pen text-indigo-600"></i>
                     <span>ویرایش نام لیست مشترک</span>
                 </h3>
-                <button onclick="closeEditListModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                <button type="button" onclick="closeEditListModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
@@ -1208,8 +1206,8 @@
                 <input id="editListNameInput" type="text" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
             </div>
             <div class="flex gap-2">
-                <button onclick="saveEditedSharedList()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">ذخیره تغییرات</button>
-                <button onclick="closeEditListModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">انصراف</button>
+                <button type="button" onclick="saveEditedSharedList()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">ذخیره تغییرات</button>
+                <button type="button" onclick="closeEditListModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">انصراف</button>
             </div>
         </div>
     </div>
@@ -1225,8 +1223,8 @@
                 <p id="confirmModalDesc" class="text-xs text-slate-500 mt-1">این عملیات قابل بازگشت نیست.</p>
             </div>
             <div class="flex gap-2">
-                <button onclick="confirmDeleteAction()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition">بله، حذف شود</button>
-                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">انصراف</button>
+                <button type="button" onclick="confirmDeleteAction()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition">بله، حذف شود</button>
+                <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">انصراف</button>
             </div>
         </div>
     </div>
@@ -1439,7 +1437,7 @@
 
         let map, markersLayer, geofenceLayer, userLocationMarker, residenceMarker;
         let currentStatusFilter = 'all';
-        let currentSortCriteria = 'region'; // 'region' | 'person' | 'task' | 'category'
+        let currentSortCriteria = 'region';
         let smartRouteSortEnabled = false;
         let isPickingResidence = false;
         let pendingSmartSort = false;
@@ -1455,6 +1453,15 @@
         let statsScope = 'current';
         let alertedGeofenceTaskIds = new Set();
         let reverseGeoRequestCounter = 0;
+
+        // قفل موقت برای جلوگیری از بازنویسی تیک و ویرایش‌های لحظه‌ای توسط onSnapshot
+        let recentlyModifiedTaskIds = new Set();
+
+        function lockTaskTemporarily(taskId) {
+            if (!taskId) return;
+            recentlyModifiedTaskIds.add(taskId);
+            setTimeout(() => recentlyModifiedTaskIds.delete(taskId), 5000);
+        }
 
         // ================= توابع بررسی مالکیت و دسترسی لیست‌های مشترک =================
         function isListOwner(list) {
@@ -1718,11 +1725,13 @@
                 updateSyncBadge(true, 'همگام‌سازی زنده');
                 document.getElementById('fullUserIdDisplay').textContent = `متصل به سرور (${firebaseConfig.projectId}) • شناسه: ${currentUser.uid.slice(0, 8)}...`;
 
-                await setDoc(
-                    doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', defaultSharedList.id),
-                    defaultSharedList,
-                    { merge: true }
-                );
+                try {
+                    await setDoc(
+                        doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', defaultSharedList.id),
+                        defaultSharedList,
+                        { merge: true }
+                    );
+                } catch (e) {}
 
                 const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings');
                 onSnapshot(
@@ -1748,8 +1757,14 @@
                     (snap) => {
                         const fetched = [];
                         snap.forEach(d => fetched.push({ ...d.data(), id: d.id }));
-                        if (fetched.length > 0 || appState.personalTasks.length === 0) {
-                            appState.personalTasks = fetched;
+                        if (fetched.length > 0) {
+                            const localMap = new Map(appState.personalTasks.map(t => [t.id, t]));
+                            appState.personalTasks = fetched.map(remoteTask => {
+                                if (recentlyModifiedTaskIds.has(remoteTask.id) && localMap.has(remoteTask.id)) {
+                                    return localMap.get(remoteTask.id);
+                                }
+                                return remoteTask;
+                            });
                             saveLocalState(false);
                             renderAll();
                         }
@@ -1784,9 +1799,17 @@
                     (snap) => {
                         const fetched = [];
                         snap.forEach(d => fetched.push({ ...d.data(), id: d.id }));
-                        appState.sharedTasks = fetched;
-                        saveLocalState(false);
-                        renderAll();
+                        if (fetched.length > 0) {
+                            const localMap = new Map(appState.sharedTasks.map(t => [t.id, t]));
+                            appState.sharedTasks = fetched.map(remoteTask => {
+                                if (recentlyModifiedTaskIds.has(remoteTask.id) && localMap.has(remoteTask.id)) {
+                                    return localMap.get(remoteTask.id);
+                                }
+                                return remoteTask;
+                            });
+                            saveLocalState(false);
+                            renderAll();
+                        }
                     },
                     (err) => console.error('Shared tasks sync error:', err)
                 );
@@ -1825,7 +1848,6 @@
                 await setDoc(targetDoc, task);
             } catch (err) {
                 console.error('Save task error:', err);
-                showToast('کار در حافظه محلی ذخیره شد (خطا در همگام‌سازی ابری).', 'error');
             }
         }
 
@@ -1841,7 +1863,6 @@
                 await deleteDoc(targetDoc);
             } catch (err) {
                 console.error('Delete task error:', err);
-                showToast('اجازه حذف این کار در سرور برای حساب شما مجاز نیست.', 'error');
             }
         }
 
@@ -1936,7 +1957,7 @@
             } catch (e) {}
         }
 
-        // ================= دریافت خودکار آدرس دقیق فارسی از مختصات (Reverse Geocoding) =================
+        // ================= دریافت خودکار آدرس دقیق فارسی از مختصات =================
         function containsPersianChars(text) {
             return /[\u0600-\u06FF]/.test(text || '');
         }
@@ -1974,7 +1995,6 @@
 
             let resolvedAddress = '';
 
-            // اولویت ۱: دریافت آدرس کاملاً فارسی از Nominatim با زبان فارسی اجباری
             try {
                 const nomUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=fa&zoom=18`;
                 const res = await fetch(nomUrl);
@@ -2000,7 +2020,6 @@
                 }
             } catch (e) {}
 
-            // اولویت ۲ (پشتیبان در صورت عدم پاسخ اولویت ۱): سرویس Photon با تبدیل کلمات انگلیسی
             if (!resolvedAddress) {
                 try {
                     const photonUrl = `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}`;
@@ -2168,7 +2187,7 @@
                     <div class="space-y-2 text-center">
                         <div class="font-bold text-sm text-amber-800">🏠 ${escapeHtml(appState.residence.label)}</div>
                         <div class="text-[11px] text-slate-500">مبدأ محاسبه مسیر هوشمند</div>
-                        <button onclick="openResidenceModal()" class="w-full py-1.5 px-2 rounded-lg bg-amber-500 text-white text-xs font-semibold">
+                        <button type="button" onclick="openResidenceModal()" class="w-full py-1.5 px-2 rounded-lg bg-amber-500 text-white text-xs font-semibold">
                             تغییر محل اقامت
                         </button>
                     </div>
@@ -2231,7 +2250,7 @@
             fitAllMarkers();
         }
 
-        // ================= سیستم سورت و فیلتر چندحالته (منطقه، شخص، عنوان کار، دسته‌بندی) =================
+        // ================= سیستم سورت و فیلتر چندحالته =================
         function getTasksForCurrentList() {
             const currentList = getCurrentList();
             const pool = currentList.type === 'shared' ? appState.sharedTasks : appState.personalTasks;
@@ -2467,13 +2486,13 @@
                 const canDeleteThisTask = isCurrentShared ? canDeleteSharedTask(task) : true;
 
                 return `
-                    <div onclick="focusTaskOnMap('${task.id}')" class="bg-white rounded-2xl p-3.5 border ${isSelected ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200/80 hover:border-blue-300'} shadow-xs transition cursor-pointer space-y-2.5">
+                    <div class="bg-white rounded-2xl p-3.5 border ${isSelected ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200/80 hover:border-blue-300'} shadow-xs transition space-y-2.5">
                         <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-start gap-2.5 min-w-0">
-                                <button onclick="event.stopPropagation(); toggleTaskComplete('${task.id}')" class="mt-0.5 w-5 h-5 rounded-lg border-2 ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-blue-500'} flex items-center justify-center transition shrink-0">
-                                    ${task.completed ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                                <button type="button" onclick="toggleTaskComplete('${task.id}', event)" aria-label="تغییر وضعیت انجام کار" class="mt-0.5 w-6 h-6 rounded-lg border-2 ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-blue-500 bg-white'} flex items-center justify-center transition shrink-0 cursor-pointer">
+                                    ${task.completed ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
                                 </button>
-                                <div class="min-w-0">
+                                <div onclick="focusTaskOnMap('${task.id}')" class="min-w-0 flex-1 cursor-pointer">
                                     <h3 class="font-bold text-sm ${task.completed ? 'line-through text-slate-400' : 'text-slate-800'} leading-snug">${escapeHtml(task.title)}</h3>
                                     ${task.address ? `<div class="text-xs text-blue-700 font-medium mt-1 flex items-start gap-1"><i class="fa-solid fa-location-dot text-[11px] mt-0.5 shrink-0"></i><span class="line-clamp-2">${escapeHtml(task.address)}</span></div>` : ''}
                                     ${task.description ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(task.description)}</p>` : ''}
@@ -2482,7 +2501,7 @@
                             <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">${escapeHtml(task.category || 'عمومی')}</span>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+                        <div onclick="focusTaskOnMap('${task.id}')" class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
                             ${task.date ? `<span class="px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200/70"><i class="fa-regular fa-calendar text-blue-500 ml-1"></i>${toPersianDigits(task.date)} ${task.time ? '• ' + toPersianDigits(task.time) : ''}</span>` : ''}
                             ${task.person ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-medium"><i class="fa-solid fa-user text-[10px] ml-1"></i>${escapeHtml(task.person)}</span>` : ''}
                             ${distKm ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 font-medium"><i class="fa-solid fa-route text-[10px] ml-1"></i>${toPersianDigits(distKm)} کم</span>` : ''}
@@ -2491,31 +2510,31 @@
                             ${task.repeat && task.repeat !== 'بدون تکرار' ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700"><i class="fa-solid fa-repeat text-[10px] ml-1"></i>${escapeHtml(task.repeat)}</span>` : ''}
                         </div>
 
-                        ${task.photo ? `<img src="${task.photo}" alt="پیوست" class="w-full h-28 object-cover rounded-xl border border-slate-100">` : ''}
-                        ${task.voice ? `<audio controls src="${task.voice}" onclick="event.stopPropagation()" class="w-full h-8"></audio>` : ''}
+                        ${task.photo ? `<img src="${task.photo}" onclick="focusTaskOnMap('${task.id}')" alt="پیوست" class="w-full h-28 object-cover rounded-xl border border-slate-100 cursor-pointer">` : ''}
+                        ${task.voice ? `<audio controls src="${task.voice}" class="w-full h-8"></audio>` : ''}
                         ${task.completed && task.completedBy ? `<div class="text-[10px] text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">انجام‌شده توسط ${escapeHtml(task.completedBy)} ${task.completedAt ? 'در ' + toPersianDigits(task.completedAt) : ''}</div>` : ''}
 
                         <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <button onclick="event.stopPropagation(); openNavModal('${task.id}')" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center gap-1 transition">
+                                <button type="button" onclick="openNavModal('${task.id}', event)" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center gap-1 transition">
                                     <i class="fa-solid fa-diamond-turn-right"></i>مسیریابی
                                 </button>
-                                <button onclick="event.stopPropagation(); shareTaskDetails('${task.id}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold flex items-center gap-1 transition">
+                                <button type="button" onclick="shareTaskDetails('${task.id}', event)" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold flex items-center gap-1 transition">
                                     <i class="fa-solid fa-share-nodes"></i>اشتراک
                                 </button>
-                                ${task.phone ? `<a href="tel:${escapeHtml(task.phone)}" onclick="event.stopPropagation()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1 transition"><i class="fa-solid fa-phone"></i>تماس</a>` : ''}
+                                ${task.phone ? `<a href="tel:${escapeHtml(task.phone)}" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1 transition"><i class="fa-solid fa-phone"></i>تماس</a>` : ''}
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="event.stopPropagation(); focusTaskOnMap('${task.id}')" title="نمایش روی نقشه" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-600 hover:text-blue-700 flex items-center justify-center transition">
+                                <button type="button" onclick="focusTaskOnMap('${task.id}', event)" title="نمایش روی نقشه" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-600 hover:text-blue-700 flex items-center justify-center transition">
                                     <i class="fa-solid fa-location-crosshairs text-xs"></i>
                                 </button>
                                 ${canAddOrEdit() ? `
-                                    <button onclick="event.stopPropagation(); openTaskModal('${task.id}')" title="ویرایش" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 flex items-center justify-center transition">
+                                    <button type="button" onclick="openTaskModal('${task.id}', null, null, event)" title="ویرایش" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 flex items-center justify-center transition">
                                         <i class="fa-solid fa-pen text-xs"></i>
                                     </button>
                                 ` : ''}
                                 ${canDeleteThisTask ? `
-                                    <button onclick="event.stopPropagation(); requestDeleteTask('${task.id}')" title="حذف" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center transition">
+                                    <button type="button" onclick="requestDeleteTask('${task.id}', event)" title="حذف" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center transition">
                                         <i class="fa-solid fa-trash text-xs"></i>
                                     </button>
                                 ` : ''}
@@ -2564,9 +2583,9 @@
                         ${task.date ? `<div class="text-[11px] text-slate-500">🗓 ${toPersianDigits(task.date)} ${task.time ? '• ' + toPersianDigits(task.time) : ''}</div>` : ''}
                         ${task.description ? `<p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(task.description)}</p>` : ''}
                         <div class="flex gap-1.5 pt-1">
-                            <button onclick="openNavModal('${task.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-blue-600 text-white text-[11px] font-bold">مسیریابی</button>
-                            <button onclick="shareTaskDetails('${task.id}')" class="py-1.5 px-2.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold"><i class="fa-solid fa-share-nodes"></i></button>
-                            <button onclick="toggleTaskComplete('${task.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">${task.completed ? 'بازگردانی' : 'انجام شد'}</button>
+                            <button type="button" onclick="openNavModal('${task.id}', event)" class="flex-1 py-1.5 px-2 rounded-lg bg-blue-600 text-white text-[11px] font-bold">مسیریابی</button>
+                            <button type="button" onclick="shareTaskDetails('${task.id}', event)" class="py-1.5 px-2.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold"><i class="fa-solid fa-share-nodes"></i></button>
+                            <button type="button" onclick="toggleTaskComplete('${task.id}', event)" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">${task.completed ? 'بازگردانی' : 'انجام شد'}</button>
                         </div>
                     </div>
                 `);
@@ -2590,8 +2609,9 @@
             });
         }
 
-        // ================= اشتراک‌گذاری کامل اطلاعات یک کار در پیام‌رسان‌ها =================
-        async function shareTaskDetails(taskId) {
+        // ================= اشتراک‌گذاری کامل اطلاعات یک کار =================
+        async function shareTaskDetails(taskId, event) {
+            if (event) event.stopPropagation();
             const task = getAllActiveTasks().find(t => t.id === taskId);
             if (!task) return;
 
@@ -2633,7 +2653,8 @@
             copyTextFallback(shareText, 'اطلاعات کامل کار و لینک نقشه کپی شد؛ در پیام‌رسان Paste کنید.');
         }
 
-        function focusTaskOnMap(taskId) {
+        function focusTaskOnMap(taskId, event) {
+            if (event) event.stopPropagation();
             const task = getAllActiveTasks().find(t => t.id === taskId);
             if (!task) return;
 
@@ -2693,7 +2714,8 @@
         }
 
         // ================= ثبت، ویرایش، تکمیل و حذف کار =================
-        function openTaskModal(taskId = null, lat = null, lng = null) {
+        function openTaskModal(taskId = null, lat = null, lng = null, event = null) {
+            if (event) event.stopPropagation();
             if (!canAddOrEdit()) {
                 showToast(`با نقش «${ROLE_LABELS[getEffectiveRole()]}» اجازه ثبت یا ویرایش کار ندارید.`, 'error');
                 return;
@@ -2805,6 +2827,8 @@
                 voice: tempVoiceBase64
             };
 
+            lockTaskTemporarily(taskObj.id);
+
             if (existingTask) {
                 const idx = pool.findIndex(t => t.id === existingId);
                 pool[idx] = taskObj;
@@ -2813,14 +2837,20 @@
             }
 
             saveLocalState();
-            await persistTaskToCloud(taskObj);
             closeTaskModal();
             renderAll();
             focusTaskOnMap(taskObj.id);
             showToast(existingId ? 'تغییرات کار ذخیره شد.' : 'کار جدید با موفقیت ثبت شد.');
+
+            await persistTaskToCloud(taskObj);
         }
 
-        async function toggleTaskComplete(taskId) {
+        async function toggleTaskComplete(taskId, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
             if (!canCompleteTask()) {
                 showToast(`با نقش «${ROLE_LABELS[getEffectiveRole()]}» اجازه تغییر وضعیت کار را ندارید.`, 'error');
                 return;
@@ -2831,6 +2861,8 @@
             const pool = isShared ? appState.sharedTasks : appState.personalTasks;
             const task = pool.find(t => t.id === taskId);
             if (!task) return;
+
+            lockTaskTemporarily(taskId);
 
             task.completed = !task.completed;
             let nextRecurringTask = null;
@@ -2852,6 +2884,7 @@
                         createdBy: currentUser ? currentUser.uid : (task.createdBy || null),
                         createdByUsername: appState.currentUsername || (task.createdByUsername || null)
                     };
+                    lockTaskTemporarily(nextRecurringTask.id);
                     pool.unshift(nextRecurringTask);
                 }
             } else {
@@ -2860,19 +2893,21 @@
             }
 
             saveLocalState();
-            await persistTaskToCloud(task);
-            if (nextRecurringTask) {
-                await persistTaskToCloud(nextRecurringTask);
-            }
             renderAll();
             showToast(
                 nextRecurringTask
                     ? `کار انجام شد و نوبت بعدی (${toPersianDigits(nextRecurringTask.date)}) خودکار ثبت شد.`
                     : (task.completed ? 'کار به عنوان انجام‌شده ثبت شد.' : 'کار به لیست در انتظار برگشت.')
             );
+
+            await persistTaskToCloud(task);
+            if (nextRecurringTask) {
+                await persistTaskToCloud(nextRecurringTask);
+            }
         }
 
-        function requestDeleteTask(taskId) {
+        function requestDeleteTask(taskId, event) {
+            if (event) event.stopPropagation();
             const currentList = getCurrentList();
             const pool = currentList.type === 'shared' ? appState.sharedTasks : appState.personalTasks;
             const task = pool.find(t => t.id === taskId);
@@ -2950,8 +2985,15 @@
                 }
 
                 saveLocalState();
-                await syncUserProfile();
+                closeConfirmModal();
+                renderAll();
+                if (!document.getElementById('teamModal').classList.contains('hidden')) {
+                    renderMySharedListsInModal();
+                }
+                fitAllMarkers();
+                showToast('لیست مشترک حذف شد.');
 
+                await syncUserProfile();
                 if (db && currentUser) {
                     try {
                         await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', listIdToRemove));
@@ -2960,17 +3002,8 @@
                         }
                     } catch (e) {
                         console.error('Delete shared list cloud error:', e);
-                        showToast('خطای دسترسی در سرور هنگام حذف لیست.', 'error');
                     }
                 }
-
-                closeConfirmModal();
-                renderAll();
-                if (!document.getElementById('teamModal').classList.contains('hidden')) {
-                    renderMySharedListsInModal();
-                }
-                fitAllMarkers();
-                showToast('لیست مشترک حذف شد.');
                 return;
             }
 
@@ -2987,13 +3020,14 @@
             }
 
             saveLocalState();
-            await deleteTaskFromCloud(task);
             closeConfirmModal();
             renderAll();
             showToast('کار حذف شد.');
+
+            await deleteTaskFromCloud(task);
         }
 
-        // ================= مکان‌یابی داخل فرم (با اولویت جستجوی فارسی) =================
+        // ================= مکان‌یابی داخل فرم =================
         function useCurrentLocationForTask() {
             if (!navigator.geolocation) {
                 showToast('مرورگر شما از GPS پشتیبانی نمی‌کند.', 'error');
@@ -3089,14 +3123,12 @@
                 showToast('در حال جستجو روی نقشه...', 'info');
                 let results = [];
 
-                // اولویت ۱: نتایج فارسی از Nominatim
                 try {
                     results = await fetchNominatimResults(cleanedQuery);
                 } catch (e) {
                     results = [];
                 }
 
-                // اولویت ۲ (پشتیبان): Photon با تبدیل فارسی
                 if (results.length === 0) {
                     try {
                         results = await fetchPhotonResults(cleanedQuery);
@@ -3136,7 +3168,7 @@
             showToast('موقعیت انتخاب‌شده و آدرس آن تنظیم شد.');
         }
 
-        // ================= پیوست عکس (با فشرده‌سازی خودکار) و ضبط ویس =================
+        // ================= پیوست عکس و ضبط ویس =================
         function handlePhotoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -3226,7 +3258,8 @@
         }
 
         // ================= مودال مسیریابی =================
-        function openNavModal(taskId) {
+        function openNavModal(taskId, event) {
+            if (event) event.stopPropagation();
             const task = getAllActiveTasks().find(t => t.id === taskId);
             if (!task) return;
 
@@ -3314,25 +3347,25 @@
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
                                 ${owner ? `
-                                    <button onclick="openEditListModal('${l.id}')" title="ویرایش نام لیست" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 flex items-center justify-center transition">
+                                    <button type="button" onclick="openEditListModal('${l.id}')" title="ویرایش نام لیست" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 flex items-center justify-center transition">
                                         <i class="fa-solid fa-pen text-[11px]"></i>
                                     </button>
-                                    <button onclick="requestDeleteSharedList('${l.id}')" title="حذف کامل لیست مشترک" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center transition">
+                                    <button type="button" onclick="requestDeleteSharedList('${l.id}')" title="حذف کامل لیست مشترک" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center transition">
                                         <i class="fa-solid fa-trash text-[11px]"></i>
                                     </button>
                                 ` : `
-                                    <button onclick="leaveSharedList('${l.id}')" title="خروج از این لیست" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center transition">
+                                    <button type="button" onclick="leaveSharedList('${l.id}')" title="خروج از این لیست" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center transition">
                                         <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
                                     </button>
                                 `}
-                                <button onclick="switchListFromModal('${l.id}')" class="px-2.5 py-1 rounded-lg ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-[11px] font-bold transition">${isActive ? 'فعال' : 'باز کردن'}</button>
+                                <button type="button" onclick="switchListFromModal('${l.id}')" class="px-2.5 py-1 rounded-lg ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-[11px] font-bold transition">${isActive ? 'فعال' : 'باز کردن'}</button>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 pt-1.5 border-t border-slate-100">
-                            <button onclick="copySpecificInviteCode('${escapeHtml(code)}')" class="flex-1 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[11px] font-bold transition">
+                            <button type="button" onclick="copySpecificInviteCode('${escapeHtml(code)}')" class="flex-1 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[11px] font-bold transition">
                                 <i class="fa-regular fa-copy ml-1"></i>کپی کد دعوت
                             </button>
-                            <button onclick="copyShareListLink('${l.id}')" class="flex-1 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition">
+                            <button type="button" onclick="copyShareListLink('${l.id}')" class="flex-1 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition">
                                 <i class="fa-solid fa-share-nodes ml-1"></i>کپی لینک مستقیم
                             </button>
                         </div>
@@ -3379,7 +3412,6 @@
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', listId), list, { merge: true });
                 } catch (e) {
                     console.error('Update shared list error:', e);
-                    showToast('خطای دسترسی در سرور هنگام تغییر نام لیست.', 'error');
                 }
             }
 
@@ -3486,8 +3518,10 @@
             saveLocalState();
 
             if (db && currentUser) {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', newId), newList);
-                await syncUserProfile();
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', newId), newList);
+                    await syncUserProfile();
+                } catch (e) {}
             }
 
             renderAll();
@@ -3863,7 +3897,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             copyTextFallback(reportText, 'گزارش آماری کامل کپی شد؛ آماده ارسال در پیام‌رسان‌ها!');
         }
 
-        // ================= مدیریت حساب کاربری و پشتیبان‌گیری (بکاپ) =================
+        // ================= مدیریت حساب کاربری و پشتیبان‌گیری =================
         function openAccountModal() {
             const modal = document.getElementById('accountModal');
             const loggedInCard = document.getElementById('loggedInUserCard');
@@ -4477,6 +4511,16 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             renderAll();
             setTimeout(fitAllMarkers, 300);
             initCloudSync();
+
+            // بستن تمام پنجره‌ها (مودال‌ها) با کلیک روی پس‌زمینه تیره اطرافشان
+            document.querySelectorAll('[id$="Modal"]').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
         });
     </script>
 </body>
