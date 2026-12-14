@@ -72,6 +72,22 @@
             font-family: 'Vazirmatn', sans-serif !important;
             z-index: 1;
         }
+        .pin-label-tooltip {
+            font-family: 'Vazirmatn', sans-serif !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            border-radius: 10px !important;
+            padding: 3px 8px !important;
+            border: 1px solid rgba(203, 213, 225, 0.9) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            color: #1e293b !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+            direction: rtl !important;
+            white-space: nowrap !important;
+        }
+        .pin-label-tooltip::before {
+            display: none !important;
+        }
         .custom-scroll::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -192,6 +208,14 @@
             background-color: rgba(120, 53, 15, 0.35) !important;
             border-color: rgba(245, 158, 11, 0.35) !important;
         }
+        html.dark .bg-rose-50 {
+            background-color: rgba(136, 19, 55, 0.35) !important;
+            border-color: rgba(244, 63, 94, 0.35) !important;
+        }
+        html.dark .bg-cyan-50 {
+            background-color: rgba(22, 78, 99, 0.35) !important;
+            border-color: rgba(6, 182, 212, 0.35) !important;
+        }
         html.dark .bg-violet-50,
         html.dark .bg-violet-50\/40,
         html.dark .bg-violet-50\/70 {
@@ -221,6 +245,14 @@
         html.dark .text-amber-700 {
             color: #fcd34d !important;
         }
+        html.dark .text-rose-800,
+        html.dark .text-rose-700 {
+            color: #fda4af !important;
+        }
+        html.dark .text-cyan-800,
+        html.dark .text-cyan-700 {
+            color: #67e8f9 !important;
+        }
         html.dark .text-violet-800,
         html.dark .text-violet-700 {
             color: #c4b5fd !important;
@@ -232,6 +264,11 @@
         html.dark .leaflet-popup-tip {
             background-color: #1e293b !important;
             color: #f1f5f9 !important;
+        }
+        html.dark .pin-label-tooltip {
+            background: rgba(30, 41, 59, 0.96) !important;
+            color: #f8fafc !important;
+            border-color: #475569 !important;
         }
         html.dark .custom-scroll::-webkit-scrollbar-thumb {
             background: #475569;
@@ -269,6 +306,10 @@
 
         <!-- دکمه‌های عملیاتی بالا -->
         <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="notifPermBtn" onclick="requestBrowserNotificationPermission()" title="فعال‌سازی اعلان‌های هشدار زمان و مکان" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-700 transition flex items-center gap-1 text-xs font-semibold">
+                <i id="notifBellIcon" class="fa-regular fa-bell text-sm"></i>
+            </button>
+
             <button type="button" id="headerAddBtn" onclick="openTaskModal()" class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
                 <i class="fa-solid fa-plus"></i>
                 <span class="hidden sm:inline">کار جدید</span>
@@ -296,8 +337,8 @@
                             <i class="fa-solid fa-chart-pie text-sm"></i>
                         </span>
                         <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold text-slate-800">آمار و گزارش‌ها</div>
-                            <div class="text-[11px] text-slate-500 truncate">نمودار، درصد و تفکیک اشخاص</div>
+                            <div class="text-xs font-bold text-slate-800">آمار، گزارش و اکسل</div>
+                            <div class="text-[11px] text-slate-500 truncate">نمودار، درصد و خروجی Excel</div>
                         </div>
                     </button>
 
@@ -367,40 +408,51 @@
                         <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                         <input id="searchInput" type="text" oninput="renderTasks()" placeholder="جستجو در عنوان، آدرس، شخص..." class="w-full pr-9 pl-3 py-2 bg-slate-100 border border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-sm focus:outline-none transition">
                     </div>
-                    <button type="button" id="smartSortBtn" onclick="toggleSmartRouteSort()" title="مرتب‌سازی هوشمند بر اساس نزدیک‌ترین مسیر" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
+                    <button type="button" id="smartSortBtn" onclick="toggleSmartRouteSort()" title="بهینه‌سازی زنجیره‌ای ترتیب بازدید و رسم مسیر روی نقشه" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
                         <i class="fa-solid fa-route text-blue-600"></i>
-                        <span class="hidden sm:inline">نزدیک‌ترین</span>
+                        <span>مسیر بهینه</span>
                     </button>
                 </div>
 
-                <!-- نوار وضعیت + انتخاب معیار سورت/فیلتر با پنجره بازشونده -->
+                <!-- نوار وضعیت + فیلتر «فقط امروز» + انتخاب معیار سورت -->
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                     <button type="button" onclick="setStatusFilter('all')" data-status="all" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white shrink-0 transition">همه</button>
                     <button type="button" onclick="setStatusFilter('pending')" data-status="pending" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌نشده</button>
                     <button type="button" onclick="setStatusFilter('completed')" data-status="completed" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌شده</button>
 
+                    <button type="button" id="todayOnlyBtn" onclick="toggleTodayOnlyFilter()" title="نمایش فقط کارهای مربوط به تاریخ امروز" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 flex items-center gap-1 shrink-0 transition">
+                        <i class="fa-regular fa-calendar-check text-[11px]"></i>
+                        <span>فقط امروز</span>
+                    </button>
+
                     <div class="h-4 w-[1px] bg-slate-300 mx-0.5 shrink-0"></div>
 
-                    <button type="button" onclick="openSortCriteriaModal()" title="انتخاب معیار فیلتر و مرتب‌سازی (منطقه، شخص، کار...)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                    <button type="button" onclick="openSortCriteriaModal()" title="انتخاب معیار فیلتر و مرتب‌سازی (اولویت، منطقه، شخص، کار...)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
                         <i id="sortCriteriaIcon" class="fa-solid fa-map-location-dot text-[11px]"></i>
-                        <span id="sortCriteriaBtnLabel">بر اساس منطقه</span>
+                        <span id="sortCriteriaBtnLabel">منطقه</span>
                         <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
                     </button>
 
-                    <select id="dynamicSortValueSelect" onchange="renderTasks()" class="bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-lg focus:outline-none shrink-0 cursor-pointer max-w-[145px] truncate">
+                    <select id="dynamicSortValueSelect" onchange="renderTasks()" class="bg-slate-100 text-slate-700 text-xs font-medium px-2 py-1 rounded-lg focus:outline-none shrink-0 cursor-pointer max-w-[125px] truncate">
                         <option value="">همه مناطق</option>
                     </select>
                 </div>
 
-                <div id="smartSortBanner" class="hidden items-center justify-between gap-2 bg-blue-50 border border-blue-200 text-blue-800 px-3 py-2 rounded-xl text-xs">
-                    <span class="flex items-center gap-1.5 min-w-0">
-                        <i class="fa-solid fa-house text-amber-600 shrink-0"></i>
-                        <span id="smartSortSourceText" class="truncate font-medium">مرتب‌شده از: محل اقامت من</span>
-                    </span>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="openResidenceModal()" class="px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100 font-semibold transition">تغییر مبدأ</button>
-                        <button type="button" onclick="toggleSmartRouteSort()" class="text-slate-500 hover:text-red-600 font-semibold">لغو</button>
+                <!-- نوار افقی چیپ‌های رنگی دسته‌بندی با شمارشگر تعداد کارها -->
+                <div id="topCategoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
+
+                <div id="smartSortBanner" class="hidden flex-col gap-1.5 bg-blue-50 border border-blue-200 text-blue-800 px-3 py-2 rounded-xl text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                            <i class="fa-solid fa-route text-blue-600 shrink-0"></i>
+                            <span id="smartSortSourceText" class="truncate font-bold">مسیر بهینه از: محل اقامت من</span>
+                        </span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="openResidenceModal()" class="px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100 font-semibold transition">تغییر مبدأ</button>
+                            <button type="button" onclick="toggleSmartRouteSort()" class="text-slate-500 hover:text-red-600 font-semibold">لغو</button>
+                        </div>
                     </div>
+                    <div id="smartRouteTotalInfo" class="text-[11px] text-blue-700 font-medium"></div>
                 </div>
             </div>
 
@@ -412,16 +464,26 @@
         <section id="mapPanel" class="flex-1 relative h-full w-full">
             <div id="map" class="w-full h-full"></div>
 
-            <div class="absolute top-3 right-3 left-3 sm:left-auto z-10 pointer-events-none flex flex-col sm:flex-row justify-between sm:justify-start items-stretch sm:items-center gap-2">
-                <div id="normalMapHint" class="pointer-events-auto bg-white/95 backdrop-blur-md px-3 py-2 rounded-2xl shadow-md border border-slate-200/80 text-xs text-slate-700 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse"></span>
-                    <span id="mapHintText">برای ثبت کار جدید و دریافت خودکار آدرس فارسی، روی نقشه بزنید</span>
+            <!-- نوار جستجوی سریع مکان روی نقشه + راهنما -->
+            <div class="absolute top-3 right-3 left-3 sm:left-auto z-10 pointer-events-none flex flex-col gap-2 sm:w-[340px]">
+                <div class="pointer-events-auto relative">
+                    <div class="flex items-center bg-white/95 backdrop-blur-md rounded-2xl shadow-md border border-slate-200/80 overflow-hidden">
+                        <i class="fa-solid fa-magnifying-glass-location text-blue-600 pr-3 text-xs"></i>
+                        <input id="quickMapSearchInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault(); quickSearchOnMainMap();}" placeholder="پرش سریع به شهر، محله یا خیابان..." class="w-full px-2.5 py-2 text-xs bg-transparent focus:outline-none">
+                        <button type="button" onclick="quickSearchOnMainMap()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition shrink-0">برو</button>
+                    </div>
+                    <div id="quickMapSearchResults" class="hidden mt-1 bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200 divide-y divide-slate-100 max-h-44 overflow-y-auto custom-scroll"></div>
+                </div>
+
+                <div id="normalMapHint" class="pointer-events-auto bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm border border-slate-200/80 text-[11px] text-slate-600 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse shrink-0"></span>
+                    <span id="mapHintText">برای ثبت کار جدید و دریافت خودکار آدرس، روی نقشه بزنید</span>
                 </div>
 
                 <div id="pickResidenceBanner" class="hidden pointer-events-auto bg-amber-500 text-white px-3.5 py-2 rounded-2xl shadow-lg border border-amber-400 text-xs font-semibold flex items-center justify-between gap-3">
                     <span class="flex items-center gap-2">
                         <i class="fa-solid fa-house animate-bounce"></i>
-                        <span>حالت انتخاب محل اقامت: روی موقعیت منزل یا مبدأ خود روی نقشه بزنید</span>
+                        <span>روی موقعیت منزل یا مبدأ خود روی نقشه بزنید</span>
                     </span>
                     <button type="button" onclick="cancelPickResidenceMode()" class="px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold transition shrink-0">لغو</button>
                 </div>
@@ -436,10 +498,11 @@
                 </button>
             </div>
 
-            <div class="absolute bottom-20 lg:bottom-6 right-3 z-10 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-slate-200/80 text-[11px] flex items-center gap-3 text-slate-600">
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>در انتظار</span>
+            <div class="absolute bottom-20 lg:bottom-6 right-3 z-10 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-slate-200/80 text-[11px] flex items-center gap-2.5 text-slate-600 flex-wrap">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>فوری</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>عادی</span>
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>انجام‌شده</span>
-                <span class="flex items-center gap-1"><span class="text-xs">🏠</span>محل اقامت</span>
+                <span class="flex items-center gap-1"><span class="text-xs">🏠</span>مبدأ</span>
             </div>
         </section>
     </main>
@@ -496,6 +559,19 @@
                     <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
                 </button>
 
+                <button type="button" onclick="selectSortCriteria('priority')" data-criteria="priority" class="criteria-option-btn w-full p-3 rounded-2xl border text-right flex items-center justify-between transition">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-bolt"></i>
+                        </span>
+                        <div>
+                            <div class="font-bold text-xs text-slate-800">بر اساس اولویت انجام</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">کارهای فوری، عادی و کم‌اهمیت</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
+                </button>
+
                 <button type="button" onclick="selectSortCriteria('person')" data-criteria="person" class="criteria-option-btn w-full p-3 rounded-2xl border text-right flex items-center justify-between transition">
                     <div class="flex items-center gap-3">
                         <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -529,7 +605,7 @@
                         </span>
                         <div>
                             <div class="font-bold text-xs text-slate-800">بر اساس دسته‌بندی</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">جلسات، تحویل، خرید، شخصی و عمومی</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">دسته‌های پیش‌فرض و دسته‌های دلخواه شما</div>
                         </div>
                     </div>
                     <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
@@ -555,6 +631,7 @@
                 <input type="hidden" id="taskId">
                 <input type="hidden" id="taskLat">
                 <input type="hidden" id="taskLng">
+                <input type="hidden" id="taskCategory" value="عمومی">
 
                 <!-- مختصات انتخاب‌شده و جستجوی موقعیت -->
                 <div class="bg-blue-50/80 border border-blue-100 rounded-2xl p-3 space-y-2.5 text-xs">
@@ -630,33 +707,116 @@
                     </div>
                 </div>
 
-                <!-- تاریخ شمسی و ساعت -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">تاریخ شمسی</label>
-                        <input id="taskDate" type="text" placeholder="1405/09/25" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none text-left" dir="ltr">
+                <!-- انتخابگر بصری دسته‌بندی (چیپ‌های آیکون‌دار و رنگی + ساخت دسته دلخواه) -->
+                <div class="space-y-2 bg-slate-50/70 border border-slate-200/80 rounded-2xl p-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-tags text-indigo-600"></i>
+                            <span>دسته‌بندی کار</span>
+                        </label>
+                        <button type="button" onclick="toggleCustomCategoryCreator()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-bold flex items-center gap-1 transition">
+                            <i class="fa-solid fa-plus text-[10px]"></i>
+                            <span>دسته جدید</span>
+                        </button>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">ساعت</label>
-                        <input id="taskTime" type="time" value="10:00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none">
+
+                    <div id="categoryChipsContainer" class="flex flex-wrap gap-1.5"></div>
+
+                    <div id="customCategoryCreatorBox" class="hidden mt-2 p-3 bg-white border border-indigo-200 rounded-xl space-y-2.5 shadow-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-indigo-900">ساخت دسته‌بندی دلخواه</span>
+                            <button type="button" onclick="toggleCustomCategoryCreator(false)" class="text-slate-400 hover:text-slate-600 text-xs">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <input id="newCategoryNameInput" type="text" maxlength="22" placeholder="نام دسته (مثلاً: سفارش مشتری، تعمیرگاه...)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:border-indigo-500 focus:outline-none">
+
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-semibold text-slate-500 block">انتخاب رنگ:</span>
+                            <div id="customCategoryColorPicker" class="flex items-center gap-2 flex-wrap"></div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-semibold text-slate-500 block">انتخاب آیکون:</span>
+                            <div id="customCategoryIconPicker" class="flex items-center gap-1.5 flex-wrap"></div>
+                        </div>
+
+                        <button type="button" onclick="saveNewCustomCategory()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs">
+                            افزودن و انتخاب دسته‌بندی
+                        </button>
                     </div>
                 </div>
 
-                <!-- دسته‌بندی و تکرار -->
+                <!-- تاریخ شمسی (با تقویم گرافیکی تعاملی + دکمه‌های سریع) و ساعت -->
+                <div class="space-y-2">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs font-semibold text-slate-700">تاریخ شمسی</label>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="setQuickPersianDate(0)" class="px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold transition">امروز</button>
+                                    <button type="button" onclick="setQuickPersianDate(1)" class="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold transition">فردا</button>
+                                    <button type="button" onclick="setQuickPersianDate(7)" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">هفته بعد</button>
+                                </div>
+                            </div>
+                            <div class="relative flex items-center">
+                                <input id="taskDate" type="text" onclick="openPersianDatePicker()" placeholder="1405/09/25" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none text-left cursor-pointer" dir="ltr">
+                                <button type="button" onclick="togglePersianDatePicker()" title="باز کردن تقویم شمسی" class="absolute left-2 w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition">
+                                    <i class="fa-regular fa-calendar-days text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ساعت</label>
+                            <input id="taskTime" type="time" value="10:00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- پنجره تقویم شمسی گرافیکی -->
+                    <div id="persianCalendarPopup" class="hidden bg-white border border-blue-200 rounded-2xl p-3 shadow-lg space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" onclick="changePersianCalMonth(-1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                            <div id="persianCalHeaderLabel" class="font-bold text-xs text-slate-800">آذر ۱۴۰۵</div>
+                            <button type="button" onclick="changePersianCalMonth(1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400">
+                            <span>ش</span>
+                            <span>ی</span>
+                            <span>د</span>
+                            <span>س</span>
+                            <span>چ</span>
+                            <span>پ</span>
+                            <span class="text-rose-500">ج</span>
+                        </div>
+
+                        <div id="persianCalDaysGrid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+
+                        <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[11px]">
+                            <button type="button" onclick="setQuickPersianDate(0); closePersianDatePicker();" class="text-blue-600 hover:text-blue-800 font-bold">رفتن به امروز</button>
+                            <button type="button" onclick="closePersianDatePicker()" class="text-slate-500 hover:text-slate-700 font-semibold">بستن تقویم</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- اولویت و تکرار -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">دسته‌بندی</label>
-                        <select id="taskCategory" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none">
-                            <option value="عمومی">عمومی</option>
-                            <option value="جلسات">جلسات</option>
-                            <option value="تحویل">تحویل</option>
-                            <option value="خرید">خرید</option>
-                            <option value="شخصی">شخصی</option>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">اولویت</label>
+                        <select id="taskPriority" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:border-blue-500 focus:outline-none">
+                            <option value="normal">🔵 عادی</option>
+                            <option value="urgent">🔴 فوری</option>
+                            <option value="low">⚪ کم‌اهمیت</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">تکرار خودکار</label>
-                        <select id="taskRepeat" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none">
+                        <select id="taskRepeat" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:border-blue-500 focus:outline-none">
                             <option value="بدون تکرار">بدون تکرار</option>
                             <option value="روزانه">روزانه</option>
                             <option value="هفتگی">هفتگی</option>
@@ -921,7 +1081,7 @@
         </div>
     </div>
 
-    <!-- ================= مودال آمار و گزارش‌های نموداری ================= -->
+    <!-- ================= مودال آمار و گزارش‌های نموداری + خروجی اکسل ================= -->
     <div id="statsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0 bg-gradient-to-l from-violet-50/70 to-white">
@@ -935,6 +1095,10 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="exportTasksToExcelCSV()" title="دانلود فایل اکسل (CSV)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span class="hidden sm:inline">خروجی اکسل</span>
+                    </button>
                     <button type="button" onclick="copyStatsReport()" title="کپی گزارش متنی" class="px-3 py-1.5 rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-800 text-xs font-bold flex items-center gap-1.5 transition">
                         <i class="fa-regular fa-copy"></i>
                         <span class="hidden sm:inline">کپی گزارش</span>
@@ -1323,6 +1487,50 @@
             viewer: 'مشاهده‌گر'
         };
 
+        const PRIORITY_META = {
+            urgent: { label: 'فوری', rank: 0, badgeClass: 'bg-rose-50 text-rose-700 border border-rose-200', pinBg: 'bg-rose-600' },
+            normal: { label: 'عادی', rank: 1, badgeClass: 'bg-slate-100 text-slate-600', pinBg: 'bg-blue-600' },
+            low: { label: 'کم‌اهمیت', rank: 2, badgeClass: 'bg-slate-100 text-slate-400', pinBg: 'bg-slate-500' }
+        };
+
+        // ================= تنظیمات پالت رنگ، آیکون‌ها و دسته‌بندی‌های پیش‌فرض =================
+        const CATEGORY_PALETTE = {
+            slate:   { dot: 'bg-slate-500',   chip: 'bg-slate-100 text-slate-700 border-slate-200',       active: 'bg-slate-700 text-white border-slate-700 ring-2 ring-slate-200' },
+            blue:    { dot: 'bg-blue-600',    chip: 'bg-blue-50 text-blue-700 border-blue-200',          active: 'bg-blue-600 text-white border-blue-600 ring-2 ring-blue-200' },
+            indigo:  { dot: 'bg-indigo-600',  chip: 'bg-indigo-50 text-indigo-700 border-indigo-200',    active: 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-200' },
+            emerald: { dot: 'bg-emerald-600', chip: 'bg-emerald-50 text-emerald-700 border-emerald-200', active: 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-200' },
+            amber:   { dot: 'bg-amber-500',   chip: 'bg-amber-50 text-amber-800 border-amber-200',       active: 'bg-amber-500 text-white border-amber-500 ring-2 ring-amber-200' },
+            rose:    { dot: 'bg-rose-600',    chip: 'bg-rose-50 text-rose-700 border-rose-200',          active: 'bg-rose-600 text-white border-rose-600 ring-2 ring-rose-200' },
+            cyan:    { dot: 'bg-cyan-600',    chip: 'bg-cyan-50 text-cyan-700 border-cyan-200',          active: 'bg-cyan-600 text-white border-cyan-600 ring-2 ring-cyan-200' },
+            violet:  { dot: 'bg-violet-600',  chip: 'bg-violet-50 text-violet-700 border-violet-200',    active: 'bg-violet-600 text-white border-violet-600 ring-2 ring-violet-200' }
+        };
+
+        const CATEGORY_ICONS = [
+            'fa-tag', 'fa-box', 'fa-handshake', 'fa-cart-shopping', 'fa-user',
+            'fa-building-columns', 'fa-wrench', 'fa-truck-fast', 'fa-briefcase',
+            'fa-heart-pulse', 'fa-utensils', 'fa-star'
+        ];
+
+        const DEFAULT_CATEGORIES = [
+            { name: 'عمومی',        icon: 'fa-tag',             color: 'slate',   custom: false },
+            { name: 'تحویل',        icon: 'fa-box',             color: 'blue',    custom: false },
+            { name: 'جلسات',        icon: 'fa-handshake',       color: 'indigo',  custom: false },
+            { name: 'خرید',         icon: 'fa-cart-shopping',   color: 'emerald', custom: false },
+            { name: 'شخصی',         icon: 'fa-user',            color: 'amber',   custom: false },
+            { name: 'اداری / بانکی', icon: 'fa-building-columns', color: 'cyan',   custom: false },
+            { name: 'خدمات / بازدید', icon: 'fa-wrench',         color: 'rose',    custom: false }
+        ];
+
+        const PERSIAN_MONTH_NAMES = [
+            'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+            'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+        ];
+
+        let selectedNewCatColor = 'violet';
+        let selectedNewCatIcon = 'fa-star';
+        let calViewYear = 1405;
+        let calViewMonth = 9;
+
         const defaultPersonalTasks = [
             {
                 id: 't1',
@@ -1334,6 +1542,7 @@
                 lng: 51.4070,
                 date: '1405/09/25',
                 time: '11:30',
+                priority: 'urgent',
                 category: 'تحویل',
                 person: 'علی رضایی',
                 phone: '09123456789',
@@ -1356,6 +1565,7 @@
                 lng: 51.3746,
                 date: '1405/09/26',
                 time: '15:00',
+                priority: 'normal',
                 category: 'جلسات',
                 person: 'مهندس کریمی',
                 phone: '09129876543',
@@ -1378,6 +1588,7 @@
                 lng: 51.3912,
                 date: '1405/09/25',
                 time: '16:30',
+                priority: 'low',
                 category: 'عمومی',
                 person: 'علی رضایی',
                 phone: '09123456789',
@@ -1406,6 +1617,7 @@
             currentUsername: null,
             lastBackupAt: null,
             residence: null,
+            customCategories: [],
             joinedListIds: ['team-exec'],
             allPublicLists: [defaultSharedList],
             personalTasks: JSON.parse(JSON.stringify(defaultPersonalTasks)),
@@ -1420,7 +1632,8 @@
                     lng: 51.4100,
                     date: '1405/09/25',
                     time: '14:00',
-                    category: 'جلسات',
+                    priority: 'urgent',
+                    category: 'خدمات / بازدید',
                     person: 'رضا (مجری)',
                     phone: '09351112233',
                     postalCode: '',
@@ -1435,8 +1648,164 @@
             ]
         };
 
-        let map, markersLayer, geofenceLayer, userLocationMarker, residenceMarker;
+        // ================= توابع مدیریت دسته‌بندی‌های بصری و دلخواه =================
+        function getAllCategories() {
+            const custom = Array.isArray(appState.customCategories) ? appState.customCategories : [];
+            const map = new Map();
+            DEFAULT_CATEGORIES.forEach(c => map.set(c.name, c));
+            custom.forEach(c => {
+                if (c && c.name) {
+                    map.set(c.name, {
+                        name: c.name,
+                        icon: c.icon || 'fa-tag',
+                        color: CATEGORY_PALETTE[c.color] ? c.color : 'violet',
+                        custom: true
+                    });
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        function getCategoryMeta(catName) {
+            const all = getAllCategories();
+            const found = all.find(c => c.name === catName);
+            const cat = found || { name: catName || 'عمومی', icon: 'fa-tag', color: 'slate', custom: false };
+            const palette = CATEGORY_PALETTE[cat.color] || CATEGORY_PALETTE.slate;
+            return { ...cat, palette };
+        }
+
+        function renderCategoryChips(selectedName) {
+            const container = document.getElementById('categoryChipsContainer');
+            const hiddenInput = document.getElementById('taskCategory');
+            if (!container || !hiddenInput) return;
+
+            const categories = getAllCategories();
+            const activeName = selectedName || hiddenInput.value || 'عمومی';
+            hiddenInput.value = activeName;
+
+            container.innerHTML = categories.map(cat => {
+                const isSelected = cat.name === activeName;
+                const pal = CATEGORY_PALETTE[cat.color] || CATEGORY_PALETTE.slate;
+                const btnClasses = isSelected ? pal.active : `${pal.chip} hover:opacity-90`;
+                return `
+                    <div class="inline-flex items-center rounded-xl border ${btnClasses} transition overflow-hidden">
+                        <button type="button" onclick="selectTaskCategory('${escapeHtml(cat.name).replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid ${escapeHtml(cat.icon)} text-[11px]"></i>
+                            <span>${escapeHtml(cat.name)}</span>
+                        </button>
+                        ${cat.custom ? `
+                            <button type="button" onclick="deleteCustomCategory('${escapeHtml(cat.name).replace(/'/g, "\\'")}', event)" title="حذف این دسته دلخواه" class="pl-2 pr-1 py-1.5 text-[10px] opacity-75 hover:opacity-100 transition cursor-pointer">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectTaskCategory(name) {
+            const hiddenInput = document.getElementById('taskCategory');
+            if (hiddenInput) hiddenInput.value = name;
+            renderCategoryChips(name);
+        }
+
+        function toggleCustomCategoryCreator(forceState = null) {
+            const box = document.getElementById('customCategoryCreatorBox');
+            if (!box) return;
+            const shouldShow = forceState !== null ? forceState : box.classList.contains('hidden');
+            if (shouldShow) {
+                box.classList.remove('hidden');
+                renderCustomCategoryPickers();
+                const inp = document.getElementById('newCategoryNameInput');
+                if (inp) {
+                    inp.value = '';
+                    inp.focus();
+                }
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function renderCustomCategoryPickers() {
+            const colorBox = document.getElementById('customCategoryColorPicker');
+            const iconBox = document.getElementById('customCategoryIconPicker');
+
+            if (colorBox) {
+                colorBox.innerHTML = Object.entries(CATEGORY_PALETTE).map(([key, val]) => {
+                    const isSel = key === selectedNewCatColor;
+                    return `
+                        <button type="button" onclick="selectedNewCatColor='${key}'; renderCustomCategoryPickers();" class="w-6 h-6 rounded-full ${val.dot} ${isSel ? 'ring-2 ring-offset-2 ring-indigo-600 scale-110' : 'opacity-75 hover:opacity-100'} transition"></button>
+                    `;
+                }).join('');
+            }
+
+            if (iconBox) {
+                iconBox.innerHTML = CATEGORY_ICONS.map(ic => {
+                    const isSel = ic === selectedNewCatIcon;
+                    return `
+                        <button type="button" onclick="selectedNewCatIcon='${ic}'; renderCustomCategoryPickers();" class="w-7 h-7 rounded-lg border ${isSel ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'} flex items-center justify-center text-xs transition">
+                            <i class="fa-solid ${ic}"></i>
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function saveNewCustomCategory() {
+            const input = document.getElementById('newCategoryNameInput');
+            const name = input ? input.value.trim() : '';
+            if (!name) {
+                showToast('لطفاً نام دسته‌بندی دلخواه را بنویسید.', 'error');
+                return;
+            }
+
+            const existing = getAllCategories().find(c => c.name === name);
+            if (existing) {
+                selectTaskCategory(existing.name);
+                toggleCustomCategoryCreator(false);
+                showToast(`دسته‌بندی «${name}» از قبل وجود داشت و انتخاب شد.`, 'info');
+                return;
+            }
+
+            if (!Array.isArray(appState.customCategories)) appState.customCategories = [];
+            appState.customCategories.push({
+                name,
+                icon: selectedNewCatIcon,
+                color: selectedNewCatColor,
+                custom: true
+            });
+
+            saveLocalState();
+            selectTaskCategory(name);
+            toggleCustomCategoryCreator(false);
+            updateDynamicSortDropdown();
+            renderTasks();
+            showToast(`دسته‌بندی «${name}» ساخته شد.`);
+        }
+
+        function deleteCustomCategory(catName, event) {
+            if (event) event.stopPropagation();
+            if (!Array.isArray(appState.customCategories)) return;
+            appState.customCategories = appState.customCategories.filter(c => c.name !== catName);
+            if (selectedTopCategoryFilter === catName) {
+                selectedTopCategoryFilter = '';
+            }
+            saveLocalState();
+
+            const hiddenInput = document.getElementById('taskCategory');
+            if (hiddenInput && hiddenInput.value === catName) {
+                hiddenInput.value = 'عمومی';
+            }
+            renderCategoryChips(hiddenInput ? hiddenInput.value : 'عمومی');
+            updateDynamicSortDropdown();
+            renderTasks();
+            showToast(`دسته‌بندی «${catName}» حذف شد.`, 'info');
+        }
+
+        let map, markersLayer, geofenceLayer, routePolylineLayer, userLocationMarker, residenceMarker;
         let currentStatusFilter = 'all';
+        let todayOnlyFilterEnabled = false;
+        let selectedTopCategoryFilter = '';
         let currentSortCriteria = 'region';
         let smartRouteSortEnabled = false;
         let isPickingResidence = false;
@@ -1452,6 +1821,7 @@
         let taskMarkersMap = {};
         let statsScope = 'current';
         let alertedGeofenceTaskIds = new Set();
+        let alertedTimeTaskIds = new Set();
         let reverseGeoRequestCounter = 0;
 
         // قفل موقت برای جلوگیری از بازنویسی تیک و ویرایش‌های لحظه‌ای توسط onSnapshot
@@ -1509,9 +1879,11 @@
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
-        function getTodayPersianDateStr() {
+        function getPersianDateWithOffset(offsetDays = 0) {
             try {
-                const raw = new Date().toLocaleDateString('fa-IR-u-nu-latn', {
+                const target = new Date();
+                target.setDate(target.getDate() + offsetDays);
+                const raw = target.toLocaleDateString('fa-IR-u-nu-latn', {
                     year: 'numeric',
                     month: '2-digit',
                     day: '2-digit'
@@ -1519,6 +1891,166 @@
                 if (/^\d{4}\/\d{2}\/\d{2}$/.test(raw)) return raw;
             } catch (e) {}
             return '1405/09/25';
+        }
+
+        function getTodayPersianDateStr() {
+            return getPersianDateWithOffset(0);
+        }
+
+        function normalizeDateDigits(dateStr) {
+            return (dateStr || '').trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+        }
+
+        function setQuickPersianDate(offsetDays) {
+            const dateInput = document.getElementById('taskDate');
+            if (!dateInput) return;
+            dateInput.value = getPersianDateWithOffset(offsetDays);
+            if (!document.getElementById('persianCalendarPopup').classList.contains('hidden')) {
+                syncCalViewToInput();
+                renderPersianCalendarGrid();
+            }
+        }
+
+        // ================= تقویم شمسی گرافیکی تعاملی =================
+        function isJalaliLeapYear(jy) {
+            const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+            let jp = breaks[0], jump = 0, leapJ = -14;
+            for (let i = 1; i < breaks.length; i++) {
+                const jm = breaks[i];
+                jump = jm - jp;
+                if (jy < jm) break;
+                leapJ += Math.floor(jump / 33) * 8 + Math.floor((jump % 33) / 4);
+                jp = jm;
+            }
+            let n = jy - jp;
+            if (jump - n < 6) n = n - jump + Math.floor((jump + 4) / 33) * 33;
+            let leap = (((n + 1) % 33) - 1) % 4;
+            if (leap === -1) leap = 4;
+            return leap === 0;
+        }
+
+        function getJalaliMonthDays(jy, jm) {
+            if (jm <= 6) return 31;
+            if (jm <= 11) return 30;
+            return isJalaliLeapYear(jy) ? 30 : 29;
+        }
+
+        function jalaliToGregorian(jy, jm, jd) {
+            jy += 1595;
+            let days = -355668 + (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+            let gy = 400 * Math.floor(days / 146097);
+            days %= 146097;
+            if (days > 36524) {
+                gy += 100 * Math.floor(--days / 36524);
+                days %= 36524;
+                if (days >= 365) days++;
+            }
+            gy += 4 * Math.floor(days / 1461);
+            days %= 1461;
+            if (days > 365) {
+                gy += Math.floor((days - 1) / 365);
+                days = (days - 1) % 365;
+            }
+            let gd = days + 1;
+            const salA = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            let gm = 0;
+            for (gm = 0; gm < 13 && gd > salA[gm]; gm++) gd -= salA[gm];
+            return new Date(gy, gm - 1, gd);
+        }
+
+        function syncCalViewToInput() {
+            const val = normalizeDateDigits(document.getElementById('taskDate')?.value || getTodayPersianDateStr());
+            const parts = val.split('/').map(n => parseInt(n, 10));
+            if (parts.length === 3 && !parts.some(isNaN) && parts[0] >= 1300 && parts[1] >= 1 && parts[1] <= 12) {
+                calViewYear = parts[0];
+                calViewMonth = parts[1];
+            } else {
+                const todayParts = getTodayPersianDateStr().split('/').map(n => parseInt(n, 10));
+                calViewYear = todayParts[0] || 1405;
+                calViewMonth = todayParts[1] || 9;
+            }
+        }
+
+        function openPersianDatePicker() {
+            const popup = document.getElementById('persianCalendarPopup');
+            if (!popup) return;
+            syncCalViewToInput();
+            renderPersianCalendarGrid();
+            popup.classList.remove('hidden');
+        }
+
+        function closePersianDatePicker() {
+            const popup = document.getElementById('persianCalendarPopup');
+            if (popup) popup.classList.add('hidden');
+        }
+
+        function togglePersianDatePicker() {
+            const popup = document.getElementById('persianCalendarPopup');
+            if (!popup) return;
+            if (popup.classList.contains('hidden')) openPersianDatePicker();
+            else closePersianDatePicker();
+        }
+
+        function changePersianCalMonth(delta) {
+            calViewMonth += delta;
+            if (calViewMonth > 12) {
+                calViewMonth = 1;
+                calViewYear += 1;
+            } else if (calViewMonth < 1) {
+                calViewMonth = 12;
+                calViewYear -= 1;
+            }
+            renderPersianCalendarGrid();
+        }
+
+        function selectPersianCalendarDay(day) {
+            const formatted = `${calViewYear}/${String(calViewMonth).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+            const input = document.getElementById('taskDate');
+            if (input) input.value = formatted;
+            closePersianDatePicker();
+        }
+
+        function renderPersianCalendarGrid() {
+            const headerLabel = document.getElementById('persianCalHeaderLabel');
+            const grid = document.getElementById('persianCalDaysGrid');
+            if (!headerLabel || !grid) return;
+
+            headerLabel.textContent = `${PERSIAN_MONTH_NAMES[calViewMonth - 1]} ${toPersianDigits(calViewYear)}`;
+
+            const firstDayGreg = jalaliToGregorian(calViewYear, calViewMonth, 1);
+            // تبدیل روز هفته JS (0=یکشنبه ... 6=شنبه) به ستون تقویم فارسی (0=شنبه ... 6=جمعه)
+            const startOffset = (firstDayGreg.getDay() + 1) % 7;
+            const totalDays = getJalaliMonthDays(calViewYear, calViewMonth);
+
+            const todayStr = getTodayPersianDateStr();
+            const selectedStr = normalizeDateDigits(document.getElementById('taskDate')?.value || '');
+
+            let cellsHtml = '';
+            for (let i = 0; i < startOffset; i++) {
+                cellsHtml += '<div></div>';
+            }
+
+            for (let d = 1; d <= totalDays; d++) {
+                const cellDateStr = `${calViewYear}/${String(calViewMonth).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+                const isSelected = cellDateStr === selectedStr;
+                const isToday = cellDateStr === todayStr;
+                const isFriday = ((startOffset + d - 1) % 7) === 6;
+
+                let cls = 'py-1.5 rounded-lg font-semibold transition cursor-pointer ';
+                if (isSelected) {
+                    cls += 'bg-blue-600 text-white shadow-xs';
+                } else if (isToday) {
+                    cls += 'bg-amber-100 text-amber-900 border border-amber-300';
+                } else if (isFriday) {
+                    cls += 'text-rose-600 hover:bg-rose-50';
+                } else {
+                    cls += 'text-slate-700 hover:bg-slate-100';
+                }
+
+                cellsHtml += `<button type="button" onclick="selectPersianCalendarDay(${d})" class="${cls}">${toPersianDigits(d)}</button>`;
+            }
+
+            grid.innerHTML = cellsHtml;
         }
 
         function getNextRecurringDate(dateStr, repeatType) {
@@ -1581,6 +2113,7 @@
                         appState.activeListId = 'personal';
                         appState.joinedListIds = ['team-exec'];
                         appState.lastBackupAt = null;
+                        appState.customCategories = [];
                     }
                     return;
                 }
@@ -1590,6 +2123,7 @@
                 appState.displayName = parsed.displayName !== undefined ? parsed.displayName : '';
                 appState.residence = parsed.residence !== undefined ? parsed.residence : null;
                 appState.lastBackupAt = parsed.lastBackupAt || null;
+                appState.customCategories = Array.isArray(parsed.customCategories) ? parsed.customCategories : [];
                 appState.joinedListIds = Array.isArray(parsed.joinedListIds) && parsed.joinedListIds.length > 0
                     ? parsed.joinedListIds
                     : ['team-exec'];
@@ -1611,6 +2145,7 @@
                     displayName: appState.displayName,
                     residence: appState.residence,
                     lastBackupAt: appState.lastBackupAt,
+                    customCategories: appState.customCategories || [],
                     joinedListIds: appState.joinedListIds,
                     allPublicLists: appState.allPublicLists,
                     personalTasks: appState.personalTasks,
@@ -1639,6 +2174,7 @@
                         password: acc ? acc.password : '',
                         displayName: appState.displayName || '',
                         residence: appState.residence || null,
+                        customCategories: appState.customCategories || [],
                         joinedListIds: appState.joinedListIds || ['team-exec'],
                         personalTasksJson: JSON.stringify(appState.personalTasks || []),
                         updatedAt: Date.now()
@@ -1741,6 +2277,7 @@
                             const data = snap.data();
                             if (data.residence !== undefined) appState.residence = data.residence;
                             if (data.displayName !== undefined) appState.displayName = data.displayName;
+                            if (Array.isArray(data.customCategories)) appState.customCategories = data.customCategories;
                             if (Array.isArray(data.joinedListIds) && data.joinedListIds.length > 0) {
                                 appState.joinedListIds = data.joinedListIds;
                             }
@@ -1827,6 +2364,7 @@
                     {
                         residence: appState.residence,
                         displayName: appState.displayName,
+                        customCategories: appState.customCategories || [],
                         joinedListIds: appState.joinedListIds
                     },
                     { merge: true }
@@ -1887,6 +2425,74 @@
             return role === 'admin' || role === 'collaborator' || role === 'executor';
         }
 
+        // ================= اعلان‌های سیستمی (Web Notifications) =================
+        function updateNotificationBellUI() {
+            const icon = document.getElementById('notifBellIcon');
+            const btn = document.getElementById('notifPermBtn');
+            if (!icon || !btn) return;
+            if ('Notification' in window && Notification.permission === 'granted') {
+                icon.className = 'fa-solid fa-bell text-sm text-emerald-600';
+                btn.className = 'p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-700 transition flex items-center gap-1 text-xs font-semibold';
+                btn.title = 'اعلان‌های زمان و مکان فعال است';
+            }
+        }
+
+        async function requestBrowserNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('مرورگر شما از اعلان‌های سیستمی پشتیبانی نمی‌کند.', 'error');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                showToast('اعلان‌های هشدار زمان و مکان از قبل فعال است.');
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            updateNotificationBellUI();
+            if (perm === 'granted') {
+                showToast('اعلان‌های سیستمی برای زمان انجام کار و محدوده مکانی فعال شد!');
+                sendSystemNotification('نشان‌کار', 'هشدارهای هوشمند زمان و مکان با موفقیت فعال شدند.');
+            } else {
+                showToast('اجازه نمایش اعلان در مرورگر داده نشد.', 'error');
+            }
+        }
+
+        function sendSystemNotification(title, body) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, { body });
+                } catch (e) {}
+            }
+        }
+
+        function startTimeReminderWatcher() {
+            setInterval(() => {
+                const todayStr = getTodayPersianDateStr();
+                const now = new Date();
+                const nowTotalMins = now.getHours() * 60 + now.getMinutes();
+
+                const activeTasks = getAllActiveTasks().filter(t => !t.completed && t.date && t.time);
+                activeTasks.forEach(task => {
+                    const cleanDate = normalizeDateDigits(task.date);
+                    if (cleanDate !== todayStr) return;
+
+                    const [hh, mm] = task.time.split(':').map(Number);
+                    if (isNaN(hh) || isNaN(mm)) return;
+                    const taskTotalMins = hh * 60 + mm;
+                    const diff = taskTotalMins - nowTotalMins;
+
+                    if (diff >= 0 && diff <= 10 && !alertedTimeTaskIds.has(task.id)) {
+                        alertedTimeTaskIds.add(task.id);
+                        playGeofenceBeep();
+                        const msg = diff === 0
+                            ? `⏰ موعد انجام کار «${task.title}» همین الان است!`
+                            : `⏰ ${toPersianDigits(diff)} دقیقه تا موعد کار «${task.title}» باقی مانده است.`;
+                        showToast(msg, 'info');
+                        sendSystemNotification('یادآور زمان نشان‌کار', msg);
+                    }
+                });
+            }, 30000);
+        }
+
         // ================= راه‌اندازی نقشه Leaflet و ردیابی Geofencing =================
         function initMap() {
             const initialLat = appState.residence ? appState.residence.lat : TEHRAN_CENTER.lat;
@@ -1899,8 +2505,9 @@
                 maxZoom: 19
             }).addTo(map);
 
-            markersLayer = L.layerGroup().addTo(map);
+            routePolylineLayer = L.layerGroup().addTo(map);
             geofenceLayer = L.layerGroup().addTo(map);
+            markersLayer = L.layerGroup().addTo(map);
 
             map.on('click', (e) => {
                 if (isPickingResidence) {
@@ -1918,6 +2525,7 @@
             });
 
             startGeofenceWatcher();
+            startTimeReminderWatcher();
         }
 
         function startGeofenceWatcher() {
@@ -1931,7 +2539,9 @@
                         if (distMeters <= Number(task.geofence) && !alertedGeofenceTaskIds.has(task.id)) {
                             alertedGeofenceTaskIds.add(task.id);
                             playGeofenceBeep();
-                            showToast(`📍 یادآور مکانی: به محدوده «${task.title}» (${toPersianDigits(Math.round(distMeters))} متری) رسیدید!`, 'info');
+                            const alertText = `به محدوده «${task.title}» (${toPersianDigits(Math.round(distMeters))} متری) رسیدید!`;
+                            showToast(`📍 یادآور مکانی: ${alertText}`, 'info');
+                            sendSystemNotification('یادآور مکانی نشان‌کار', alertText);
                         }
                     });
                 },
@@ -1955,6 +2565,61 @@
                 osc.start();
                 osc.stop(ctx.currentTime + 0.25);
             } catch (e) {}
+        }
+
+        // ================= جستجوی سریع مکان روی نقشه اصلی =================
+        async function quickSearchOnMainMap() {
+            const input = document.getElementById('quickMapSearchInput');
+            const resultsBox = document.getElementById('quickMapSearchResults');
+            const query = input ? input.value.trim() : '';
+            if (!query) {
+                showToast('نام شهر، محله یا خیابان را وارد کنید.', 'error');
+                return;
+            }
+
+            resultsBox.classList.add('hidden');
+            const cleaned = cleanPersianAddressForSearch(query) || query;
+
+            try {
+                let results = [];
+                try { results = await fetchNominatimResults(cleaned); } catch (e) {}
+                if (results.length === 0) {
+                    try { results = await fetchPhotonResults(cleaned); } catch (e2) {}
+                }
+
+                if (results.length === 0) {
+                    showToast('مکانی با این عنوان روی نقشه پیدا نشد.', 'error');
+                    return;
+                }
+
+                resultsBox.innerHTML = results.map(item => `
+                    <button type="button" onclick="jumpMainMapTo(${item.lat}, ${item.lon}, '${escapeHtml(item.display_name).replace(/'/g, "\\'")}')" class="w-full text-right p-2.5 hover:bg-blue-50 text-[11px] text-slate-700 transition flex items-start gap-2">
+                        <i class="fa-solid fa-location-dot text-blue-600 mt-0.5 shrink-0"></i>
+                        <span class="line-clamp-2">${escapeHtml(item.display_name)}</span>
+                    </button>
+                `).join('');
+                resultsBox.classList.remove('hidden');
+            } catch (err) {
+                showToast('خطا در جستجوی مکان روی نقشه.', 'error');
+            }
+        }
+
+        function jumpMainMapTo(lat, lng, label) {
+            document.getElementById('quickMapSearchResults').classList.add('hidden');
+            if (map) {
+                map.flyTo([lat, lng], 15, { duration: 0.8 });
+                L.popup()
+                    .setLatLng([lat, lng])
+                    .setContent(`
+                        <div class="space-y-2 text-center">
+                            <div class="text-xs font-bold text-slate-800">${escapeHtml(label)}</div>
+                            <button type="button" onclick="openTaskModal(null, ${lat}, ${lng})" class="w-full py-1.5 px-2.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold">
+                                + ثبت کار در این نقطه
+                            </button>
+                        </div>
+                    `)
+                    .openOn(map);
+            }
         }
 
         // ================= دریافت خودکار آدرس دقیق فارسی از مختصات =================
@@ -2245,6 +2910,7 @@
         function switchList(listId) {
             appState.activeListId = listId;
             selectedTaskId = null;
+            selectedTopCategoryFilter = '';
             saveLocalState();
             renderAll();
             fitAllMarkers();
@@ -2267,6 +2933,63 @@
             if (parts.length === 0) return raw;
             if (parts.length === 1) return parts[0];
             return parts.slice(0, 2).join('، ');
+        }
+
+        function toggleTodayOnlyFilter() {
+            todayOnlyFilterEnabled = !todayOnlyFilterEnabled;
+            const btn = document.getElementById('todayOnlyBtn');
+            if (btn) {
+                if (todayOnlyFilterEnabled) {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white border border-amber-500 flex items-center gap-1 shrink-0 shadow-xs transition';
+                    showToast(`نمایش فقط کارهای امروز (${toPersianDigits(getTodayPersianDateStr())})`, 'info');
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 flex items-center gap-1 shrink-0 transition';
+                }
+            }
+            renderTasks();
+        }
+
+        function setTopCategoryFilter(catName) {
+            selectedTopCategoryFilter = selectedTopCategoryFilter === catName ? '' : catName;
+            renderTasks();
+        }
+
+        function renderTopCategoryFilterBar(baseFilteredTasks) {
+            const bar = document.getElementById('topCategoryFilterBar');
+            if (!bar) return;
+
+            const categories = getAllCategories();
+            const counts = {};
+            baseFilteredTasks.forEach(t => {
+                const c = t.category || 'عمومی';
+                counts[c] = (counts[c] || 0) + 1;
+            });
+
+            const totalCount = baseFilteredTasks.length;
+            const allActive = selectedTopCategoryFilter === '';
+
+            let html = `
+                <button type="button" onclick="setTopCategoryFilter('')" class="px-2.5 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1 shrink-0 transition ${allActive ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">
+                    <span>همه دسته‌ها</span>
+                    <span class="px-1.5 py-0.2 rounded-md text-[10px] ${allActive ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${toPersianDigits(totalCount)}</span>
+                </button>
+            `;
+
+            html += categories.map(cat => {
+                const count = counts[cat.name] || 0;
+                const isSelected = selectedTopCategoryFilter === cat.name;
+                const pal = CATEGORY_PALETTE[cat.color] || CATEGORY_PALETTE.slate;
+                const cls = isSelected ? pal.active : `${pal.chip} hover:opacity-90`;
+                return `
+                    <button type="button" onclick="setTopCategoryFilter('${escapeHtml(cat.name).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 shrink-0 transition ${cls}">
+                        <i class="fa-solid ${escapeHtml(cat.icon)} text-[10px]"></i>
+                        <span>${escapeHtml(cat.name)}</span>
+                        <span class="px-1.5 rounded-md text-[10px] ${isSelected ? 'bg-white/25 text-white' : 'bg-white/80 text-slate-700'}">${toPersianDigits(count)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            bar.innerHTML = html;
         }
 
         function openSortCriteriaModal() {
@@ -2303,6 +3026,7 @@
 
             const labels = {
                 region: 'بر اساس منطقه / محله',
+                priority: 'بر اساس اولویت انجام',
                 person: 'بر اساس نام شخص',
                 task: 'بر اساس عنوان کار',
                 category: 'بر اساس دسته‌بندی'
@@ -2320,7 +3044,7 @@
             const listTasks = getTasksForCurrentList();
 
             if (currentSortCriteria === 'region') {
-                if (btnLabel) btnLabel.textContent = 'بر اساس منطقه';
+                if (btnLabel) btnLabel.textContent = 'منطقه';
                 if (btnIcon) btnIcon.className = 'fa-solid fa-map-location-dot text-[11px]';
 
                 const regions = Array.from(new Set(
@@ -2329,8 +3053,18 @@
 
                 select.innerHTML = '<option value="">همه مناطق</option>' +
                     regions.map(r => `<option value="${escapeHtml(r)}" ${r === prevVal ? 'selected' : ''}>📍 ${escapeHtml(r)}</option>`).join('');
+            } else if (currentSortCriteria === 'priority') {
+                if (btnLabel) btnLabel.textContent = 'اولویت';
+                if (btnIcon) btnIcon.className = 'fa-solid fa-bolt text-[11px]';
+
+                select.innerHTML = `
+                    <option value="">همه اولویت‌ها</option>
+                    <option value="urgent" ${prevVal === 'urgent' ? 'selected' : ''}>🔴 فوری</option>
+                    <option value="normal" ${prevVal === 'normal' ? 'selected' : ''}>🔵 عادی</option>
+                    <option value="low" ${prevVal === 'low' ? 'selected' : ''}>⚪ کم‌اهمیت</option>
+                `;
             } else if (currentSortCriteria === 'person') {
-                if (btnLabel) btnLabel.textContent = 'بر اساس شخص';
+                if (btnLabel) btnLabel.textContent = 'شخص';
                 if (btnIcon) btnIcon.className = 'fa-solid fa-user text-[11px]';
 
                 const people = Array.from(new Set(
@@ -2340,22 +3074,22 @@
                 select.innerHTML = '<option value="">همه اشخاص</option>' +
                     people.map(p => `<option value="${escapeHtml(p)}" ${p === prevVal ? 'selected' : ''}>👤 ${escapeHtml(p)}</option>`).join('');
             } else if (currentSortCriteria === 'task') {
-                if (btnLabel) btnLabel.textContent = 'بر اساس کار';
+                if (btnLabel) btnLabel.textContent = 'کار';
                 if (btnIcon) btnIcon.className = 'fa-solid fa-list-check text-[11px]';
 
                 const titles = Array.from(new Set(
                     listTasks.map(t => (t.title || '').trim()).filter(Boolean)
                 )).sort((a, b) => a.localeCompare(b, 'fa'));
 
-                select.innerHTML = '<option value="">همه کارها (الفبایی)</option>' +
+                select.innerHTML = '<option value="">همه کارها</option>' +
                     titles.map(title => `<option value="${escapeHtml(title)}" ${title === prevVal ? 'selected' : ''}>📌 ${escapeHtml(title)}</option>`).join('');
             } else if (currentSortCriteria === 'category') {
-                if (btnLabel) btnLabel.textContent = 'بر اساس دسته';
+                if (btnLabel) btnLabel.textContent = 'دسته';
                 if (btnIcon) btnIcon.className = 'fa-solid fa-tags text-[11px]';
 
-                const categories = ['عمومی', 'جلسات', 'تحویل', 'خرید', 'شخصی'];
+                const allCats = getAllCategories().map(c => c.name);
                 select.innerHTML = '<option value="">همه دسته‌ها</option>' +
-                    categories.map(c => `<option value="${c}" ${c === prevVal ? 'selected' : ''}>🏷 ${c}</option>`).join('');
+                    allCats.map(c => `<option value="${escapeHtml(c)}" ${c === prevVal ? 'selected' : ''}>🏷 ${escapeHtml(c)}</option>`).join('');
             }
         }
 
@@ -2371,6 +3105,43 @@
             renderTasks();
         }
 
+        // ================= الگوریتم بهینه‌سازی زنجیره‌ای ترتیب بازدید (Nearest Neighbor TSP) =================
+        function computeOptimizedRouteOrder(tasks, startPoint) {
+            const pending = tasks.filter(t => !t.completed);
+            const completed = tasks.filter(t => t.completed);
+
+            const orderedPending = [];
+            const remaining = [...pending];
+            let currentPos = { lat: startPoint.lat, lng: startPoint.lng };
+            let totalRouteKm = 0;
+
+            while (remaining.length > 0) {
+                let bestIdx = 0;
+                let bestDist = Infinity;
+                for (let i = 0; i < remaining.length; i++) {
+                    const d = haversineDistanceKm(currentPos.lat, currentPos.lng, remaining[i].lat, remaining[i].lng);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        bestIdx = i;
+                    }
+                }
+                const chosen = remaining.splice(bestIdx, 1)[0];
+                totalRouteKm += bestDist;
+                orderedPending.push({
+                    ...chosen,
+                    _routeOrder: orderedPending.length + 1,
+                    _legDistanceKm: bestDist
+                });
+                currentPos = { lat: chosen.lat, lng: chosen.lng };
+            }
+
+            return {
+                sortedTasks: [...orderedPending, ...completed],
+                orderedPending,
+                totalRouteKm
+            };
+        }
+
         function toggleSmartRouteSort() {
             if (!smartRouteSortEnabled) {
                 if (!appState.residence) {
@@ -2380,7 +3151,7 @@
                     return;
                 }
                 smartRouteSortEnabled = true;
-                showToast(`کارها بر اساس نزدیک‌ترین مسیر از «${appState.residence.label}» مرتب شدند.`);
+                showToast(`مسیر بازدید بهینه از «${appState.residence.label}» محاسبه و روی نقشه رسم شد.`);
             } else {
                 smartRouteSortEnabled = false;
             }
@@ -2398,7 +3169,7 @@
                 btn.querySelector('i').className = 'fa-solid fa-route text-white';
                 banner.classList.remove('hidden');
                 banner.classList.add('flex');
-                sourceText.textContent = `مرتب‌شده از: ${appState.residence.label}`;
+                sourceText.textContent = `مسیر بهینه از: ${appState.residence.label}`;
             } else {
                 btn.className = 'px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shrink-0';
                 btn.querySelector('i').className = 'fa-solid fa-route text-blue-600';
@@ -2411,18 +3182,23 @@
             const container = document.getElementById('taskListContainer');
             const searchQuery = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
             const selectedDynamicVal = document.getElementById('dynamicSortValueSelect')?.value || '';
+            const todayStr = getTodayPersianDateStr();
 
             const allListTasks = getTasksForCurrentList();
             const pendingCount = allListTasks.filter(t => !t.completed).length;
             const mobileBadge = document.getElementById('mobilePendingCount');
             if (mobileBadge) mobileBadge.textContent = toPersianDigits(pendingCount);
 
-            let filtered = allListTasks.filter(t => {
+            // مرحله ۱: فیلتر پایه (وضعیت، امروز، معیار انتخابی، جستجو) برای محاسبه دقیق تعداد در نوار چیپ‌های دسته‌بندی
+            const baseFiltered = allListTasks.filter(t => {
                 if (currentStatusFilter === 'pending' && t.completed) return false;
                 if (currentStatusFilter === 'completed' && !t.completed) return false;
 
+                if (todayOnlyFilterEnabled && normalizeDateDigits(t.date) !== todayStr) return false;
+
                 if (selectedDynamicVal) {
                     if (currentSortCriteria === 'region' && extractRegionLabelFromTask(t) !== selectedDynamicVal) return false;
+                    if (currentSortCriteria === 'priority' && (t.priority || 'normal') !== selectedDynamicVal) return false;
                     if (currentSortCriteria === 'person' && (t.person || '').trim() !== selectedDynamicVal) return false;
                     if (currentSortCriteria === 'task' && (t.title || '').trim() !== selectedDynamicVal) return false;
                     if (currentSortCriteria === 'category' && (t.category || 'عمومی') !== selectedDynamicVal) return false;
@@ -2435,16 +3211,40 @@
                 return true;
             });
 
+            renderTopCategoryFilterBar(baseFiltered);
+
+            // مرحله ۲: اعمال فیلتر دسته‌بندی انتخاب‌شده از نوار چیپ‌های بالا
+            let filtered = selectedTopCategoryFilter
+                ? baseFiltered.filter(t => (t.category || 'عمومی') === selectedTopCategoryFilter)
+                : baseFiltered;
+
+            let routePointsForMap = [];
+
             if (smartRouteSortEnabled && appState.residence) {
-                filtered = [...filtered].sort((a, b) => {
-                    if (a.completed !== b.completed) return a.completed ? 1 : -1;
-                    const da = haversineDistanceKm(appState.residence.lat, appState.residence.lng, a.lat, a.lng);
-                    const dbDist = haversineDistanceKm(appState.residence.lat, appState.residence.lng, b.lat, b.lng);
-                    return da - dbDist;
-                });
+                const routeResult = computeOptimizedRouteOrder(filtered, appState.residence);
+                filtered = routeResult.sortedTasks;
+
+                const totalInfoEl = document.getElementById('smartRouteTotalInfo');
+                if (totalInfoEl) {
+                    totalInfoEl.textContent = routeResult.orderedPending.length > 0
+                        ? `${toPersianDigits(routeResult.orderedPending.length)} مقصد در انتظار • مجموع پیمایش بهینه: حدود ${toPersianDigits(routeResult.totalRouteKm.toFixed(1))} کیلومتر`
+                        : 'همه کارهای این مسیر انجام شده‌اند.';
+                }
+
+                if (routeResult.orderedPending.length > 0) {
+                    routePointsForMap = [
+                        [appState.residence.lat, appState.residence.lng],
+                        ...routeResult.orderedPending.map(t => [t.lat, t.lng])
+                    ];
+                }
             } else {
                 filtered = [...filtered].sort((a, b) => {
                     if (a.completed !== b.completed) return a.completed ? 1 : -1;
+                    if (currentSortCriteria === 'priority') {
+                        const ra = (PRIORITY_META[a.priority] || PRIORITY_META.normal).rank;
+                        const rb = (PRIORITY_META[b.priority] || PRIORITY_META.normal).rank;
+                        if (ra !== rb) return ra - rb;
+                    }
                     if (currentSortCriteria === 'region') {
                         return extractRegionLabelFromTask(a).localeCompare(extractRegionLabelFromTask(b), 'fa');
                     }
@@ -2457,11 +3257,14 @@
                     if (currentSortCriteria === 'category') {
                         return (a.category || '').localeCompare(b.category || '', 'fa');
                     }
+                    const pa = (PRIORITY_META[a.priority] || PRIORITY_META.normal).rank;
+                    const pb = (PRIORITY_META[b.priority] || PRIORITY_META.normal).rank;
+                    if (pa !== pb) return pa - pb;
                     return (a.date || '').localeCompare(b.date || '');
                 });
             }
 
-            renderMapMarkers(filtered);
+            renderMapMarkers(filtered, routePointsForMap);
 
             if (filtered.length === 0) {
                 container.innerHTML = `
@@ -2480,31 +3283,42 @@
 
             container.innerHTML = filtered.map(task => {
                 const isSelected = selectedTaskId === task.id;
-                const distKm = appState.residence
-                    ? haversineDistanceKm(appState.residence.lat, appState.residence.lng, task.lat, task.lng).toFixed(1)
-                    : null;
+                const pMeta = PRIORITY_META[task.priority] || PRIORITY_META.normal;
+                const catMeta = getCategoryMeta(task.category);
+                const distKm = task._legDistanceKm !== undefined
+                    ? task._legDistanceKm.toFixed(1)
+                    : (appState.residence ? haversineDistanceKm(appState.residence.lat, appState.residence.lng, task.lat, task.lng).toFixed(1) : null);
                 const canDeleteThisTask = isCurrentShared ? canDeleteSharedTask(task) : true;
 
                 return `
-                    <div class="bg-white rounded-2xl p-3.5 border ${isSelected ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200/80 hover:border-blue-300'} shadow-xs transition space-y-2.5">
+                    <div class="bg-white rounded-2xl p-3.5 border ${isSelected ? 'border-blue-500 ring-2 ring-blue-100' : (task.priority === 'urgent' && !task.completed ? 'border-rose-200 hover:border-rose-400' : 'border-slate-200/80 hover:border-blue-300')} shadow-xs transition space-y-2.5">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-start gap-2.5 min-w-0 flex-1">
                                 <button type="button" onclick="toggleTaskComplete('${task.id}', event)" aria-label="تغییر وضعیت انجام کار" class="mt-0.5 w-6 h-6 rounded-lg border-2 ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-blue-500 bg-white'} flex items-center justify-center transition shrink-0 cursor-pointer">
                                     ${task.completed ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
                                 </button>
                                 <div onclick="focusTaskOnMap('${task.id}')" class="min-w-0 flex-1 cursor-pointer">
-                                    <h3 class="font-bold text-sm ${task.completed ? 'line-through text-slate-400' : 'text-slate-800'} leading-snug">${escapeHtml(task.title)}</h3>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        ${task._routeOrder ? `<span class="px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shrink-0">ایستگاه ${toPersianDigits(task._routeOrder)}</span>` : ''}
+                                        <h3 class="font-bold text-sm ${task.completed ? 'line-through text-slate-400' : 'text-slate-800'} leading-snug">${escapeHtml(task.title)}</h3>
+                                    </div>
                                     ${task.address ? `<div class="text-xs text-blue-700 font-medium mt-1 flex items-start gap-1"><i class="fa-solid fa-location-dot text-[11px] mt-0.5 shrink-0"></i><span class="line-clamp-2">${escapeHtml(task.address)}</span></div>` : ''}
                                     ${task.description ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(task.description)}</p>` : ''}
                                 </div>
                             </div>
-                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">${escapeHtml(task.category || 'عمومی')}</span>
+                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold flex items-center gap-1 ${catMeta.palette.chip}">
+                                    <i class="fa-solid ${escapeHtml(catMeta.icon)} text-[9px]"></i>
+                                    <span>${escapeHtml(catMeta.name)}</span>
+                                </span>
+                                ${task.priority === 'urgent' ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${pMeta.badgeClass}"><i class="fa-solid fa-bolt text-[9px] ml-0.5"></i>فوری</span>` : ''}
+                            </div>
                         </div>
 
                         <div onclick="focusTaskOnMap('${task.id}')" class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
                             ${task.date ? `<span class="px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200/70"><i class="fa-regular fa-calendar text-blue-500 ml-1"></i>${toPersianDigits(task.date)} ${task.time ? '• ' + toPersianDigits(task.time) : ''}</span>` : ''}
                             ${task.person ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-medium"><i class="fa-solid fa-user text-[10px] ml-1"></i>${escapeHtml(task.person)}</span>` : ''}
-                            ${distKm ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 font-medium"><i class="fa-solid fa-route text-[10px] ml-1"></i>${toPersianDigits(distKm)} کم</span>` : ''}
+                            ${distKm ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 font-medium"><i class="fa-solid fa-route text-[10px] ml-1"></i>${task._routeOrder ? 'گام بعدی: ' : ''}${toPersianDigits(distKm)} کم</span>` : ''}
                             ${task.geofence > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-violet-50 text-violet-700 font-medium"><i class="fa-solid fa-radar text-[10px] ml-1"></i>${toPersianDigits(task.geofence)} متر</span>` : ''}
                             ${task.postalCode ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono" dir="ltr">${escapeHtml(task.postalCode)}</span>` : ''}
                             ${task.repeat && task.repeat !== 'بدون تکرار' ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700"><i class="fa-solid fa-repeat text-[10px] ml-1"></i>${escapeHtml(task.repeat)}</span>` : ''}
@@ -2545,22 +3359,39 @@
             }).join('');
         }
 
-        function renderMapMarkers(tasksToShow) {
-            if (!markersLayer || !geofenceLayer) return;
+        function renderMapMarkers(tasksToShow, routePoints = []) {
+            if (!markersLayer || !geofenceLayer || !routePolylineLayer) return;
             markersLayer.clearLayers();
             geofenceLayer.clearLayers();
+            routePolylineLayer.clearLayers();
             taskMarkersMap = {};
+
+            if (routePoints.length >= 2) {
+                L.polyline(routePoints, {
+                    color: '#2563eb',
+                    weight: 4,
+                    opacity: 0.85,
+                    dashArray: '8 8'
+                }).addTo(routePolylineLayer);
+            }
 
             tasksToShow.forEach(task => {
                 const isSelected = selectedTaskId === task.id;
-                const bg = task.completed ? 'bg-emerald-500' : 'bg-blue-600';
+                const pMeta = PRIORITY_META[task.priority] || PRIORITY_META.normal;
+                const bg = task.completed ? 'bg-emerald-500' : pMeta.pinBg;
+
+                const pinBadgeContent = task.completed
+                    ? '<i class="fa-solid fa-check"></i>'
+                    : (task._routeOrder
+                        ? `<span class="font-extrabold text-[11px]">${toPersianDigits(task._routeOrder)}</span>`
+                        : `<i class="fa-solid ${task.priority === 'urgent' ? 'fa-bolt' : 'fa-location-dot'}"></i>`);
 
                 const icon = L.divIcon({
                     html: `
                         <div class="custom-marker-pin ${isSelected ? 'selected-marker-pin' : ''} relative flex flex-col items-center">
                             ${isSelected ? '<span class="absolute -inset-1.5 rounded-full bg-blue-400/40 animate-ping"></span>' : ''}
                             <div class="w-8 h-8 rounded-2xl ${bg} text-white border-2 border-white shadow-lg flex items-center justify-center text-xs relative">
-                                <i class="fa-solid ${task.completed ? 'fa-check' : 'fa-location-dot'}"></i>
+                                ${pinBadgeContent}
                             </div>
                             <div class="w-2 h-2 ${bg} rotate-45 -mt-1 border-r border-b border-white"></div>
                         </div>
@@ -2572,10 +3403,25 @@
                 });
 
                 const marker = L.marker([task.lat, task.lng], { icon }).addTo(markersLayer);
+
+                // نمایش برچسب عنوان دائمی کنار پین‌های فوری یا ایستگاه‌های مسیر بهینه
+                if (!task.completed && (task.priority === 'urgent' || task._routeOrder)) {
+                    const shortTitle = task.title.length > 22 ? task.title.slice(0, 22) + '…' : task.title;
+                    const prefix = task._routeOrder
+                        ? `${toPersianDigits(task._routeOrder)}. `
+                        : '⚡ ';
+                    marker.bindTooltip(`${prefix}${escapeHtml(shortTitle)}`, {
+                        permanent: true,
+                        direction: 'top',
+                        offset: [0, -34],
+                        className: 'pin-label-tooltip'
+                    });
+                }
+
                 marker.bindPopup(`
                     <div class="space-y-2">
                         <div class="flex items-start justify-between gap-2">
-                            <span class="font-bold text-sm text-slate-800">${escapeHtml(task.title)}</span>
+                            <span class="font-bold text-sm text-slate-800">${task._routeOrder ? `(${toPersianDigits(task._routeOrder)}) ` : ''}${escapeHtml(task.title)}</span>
                             <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${task.completed ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'} shrink-0">${task.completed ? 'انجام‌شده' : 'در انتظار'}</span>
                         </div>
                         ${task.address ? `<div class="text-[11px] text-blue-700 font-medium">📍 ${escapeHtml(task.address)}</div>` : ''}
@@ -2618,10 +3464,11 @@
             const lat = Number(task.lat).toFixed(6);
             const lng = Number(task.lng).toFixed(6);
             const statusText = task.completed ? '✅ انجام‌شده' : '⏳ در انتظار انجام';
+            const priorityLabel = (PRIORITY_META[task.priority] || PRIORITY_META.normal).label;
 
             const lines = [
                 `📌 *${task.title}*`,
-                `وضعیت: ${statusText}`,
+                `وضعیت: ${statusText} | اولویت: ${priorityLabel}`,
                 task.address ? `📍 آدرس: ${task.address}` : null,
                 task.description ? `📝 توضیحات: ${task.description}` : null,
                 task.date ? `🗓 زمان: ${toPersianDigits(task.date)}${task.time ? ' ساعت ' + toPersianDigits(task.time) : ''}` : null,
@@ -2724,6 +3571,8 @@
             form.reset();
             clearPhoto();
             clearVoice();
+            toggleCustomCategoryCreator(false);
+            closePersianDatePicker();
             document.getElementById('addressSearchResults').classList.add('hidden');
             document.getElementById('postalNoticeBox').classList.add('hidden');
             document.getElementById('reverseGeoSpinner').classList.add('hidden');
@@ -2741,7 +3590,8 @@
                 document.getElementById('taskDesc').value = task.description || '';
                 document.getElementById('taskDate').value = task.date || getTodayPersianDateStr();
                 document.getElementById('taskTime').value = task.time || '10:00';
-                document.getElementById('taskCategory').value = task.category || 'عمومی';
+                document.getElementById('taskPriority').value = task.priority || 'normal';
+                renderCategoryChips(task.category || 'عمومی');
                 document.getElementById('taskRepeat').value = task.repeat || 'بدون تکرار';
                 document.getElementById('taskPerson').value = task.person || '';
                 document.getElementById('taskPhone').value = task.phone || '';
@@ -2774,6 +3624,8 @@
                 document.getElementById('taskLng').value = finalLng;
                 document.getElementById('coordDisplay').textContent = `${Number(finalLat).toFixed(4)}, ${Number(finalLng).toFixed(4)}`;
                 document.getElementById('taskDate').value = getTodayPersianDateStr();
+                document.getElementById('taskPriority').value = 'normal';
+                renderCategoryChips(selectedTopCategoryFilter || 'عمومی');
                 document.getElementById('taskAddress').value = '';
 
                 fetchReverseGeocodedAddress(finalLat, finalLng);
@@ -2810,7 +3662,8 @@
                 lng: parseFloat(document.getElementById('taskLng').value) || TEHRAN_CENTER.lng,
                 date: document.getElementById('taskDate').value.trim(),
                 time: document.getElementById('taskTime').value,
-                category: document.getElementById('taskCategory').value,
+                priority: document.getElementById('taskPriority').value || 'normal',
+                category: document.getElementById('taskCategory').value || 'عمومی',
                 repeat: document.getElementById('taskRepeat').value,
                 person: document.getElementById('taskPerson').value.trim(),
                 phone: document.getElementById('taskPhone').value.trim(),
@@ -3594,7 +4447,7 @@
             await initCloudSync();
         }
 
-        // ================= بخش آمار و گزارش‌های نموداری =================
+        // ================= بخش آمار و گزارش‌های نموداری + خروجی اکسل =================
         function openStatsModal() {
             renderStatsDashboard();
             const modal = document.getElementById('statsModal');
@@ -3625,6 +4478,74 @@
 
         function getTasksForStats() {
             return statsScope === 'all' ? getAllActiveTasks() : getTasksForCurrentList();
+        }
+
+        function exportTasksToExcelCSV() {
+            const tasks = getTasksForStats();
+            if (tasks.length === 0) {
+                showToast('کاری برای خروجی گرفتن وجود ندارد.', 'error');
+                return;
+            }
+
+            const headers = [
+                'ردیف',
+                'عنوان کار',
+                'وضعیت',
+                'اولویت',
+                'دسته‌بندی',
+                'آدرس',
+                'توضیحات',
+                'تاریخ شمسی',
+                'ساعت',
+                'شخص مرتبط',
+                'شماره تماس',
+                'کد پستی',
+                'عرض جغرافیایی (Lat)',
+                'طول جغرافیایی (Lng)',
+                'انجام‌شده توسط',
+                'زمان انجام'
+            ];
+
+            const escapeCsv = (val) => {
+                const str = String(val ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""');
+                return `"${str}"`;
+            };
+
+            const rows = tasks.map((t, idx) => {
+                const pLabel = (PRIORITY_META[t.priority] || PRIORITY_META.normal).label;
+                return [
+                    idx + 1,
+                    t.title || '',
+                    t.completed ? 'انجام‌شده' : 'در انتظار انجام',
+                    pLabel,
+                    t.category || 'عمومی',
+                    t.address || '',
+                    t.description || '',
+                    t.date || '',
+                    t.time || '',
+                    t.person || '',
+                    t.phone || '',
+                    t.postalCode || '',
+                    t.lat || '',
+                    t.lng || '',
+                    t.completedBy || '',
+                    t.completedAt || ''
+                ].map(escapeCsv).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `neshankar-report-${dateTag}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('فایل اکسل (CSV) با موفقیت دانلود شد.');
         }
 
         function renderStatsDashboard() {
@@ -3667,13 +4588,6 @@
                 ? `پرترافیک‌ترین تاریخ: ${toPersianDigits(busiestDateEntry[0])} (${toPersianDigits(busiestDateEntry[1])} کار)`
                 : 'پرترافیک‌ترین تاریخ: ثبت نشده';
 
-            const catColors = {
-                'عمومی': 'bg-slate-500',
-                'جلسات': 'bg-indigo-500',
-                'تحویل': 'bg-blue-500',
-                'خرید': 'bg-emerald-500',
-                'شخصی': 'bg-amber-500'
-            };
             const catStats = {};
             tasks.forEach(t => {
                 const c = t.category || 'عمومی';
@@ -3690,18 +4604,21 @@
                 catContainer.innerHTML = sortedCats.map(([cat, info]) => {
                     const sharePct = total > 0 ? Math.round((info.total / total) * 100) : 0;
                     const doneRatio = info.total > 0 ? Math.round((info.done / info.total) * 100) : 0;
-                    const barColor = catColors[cat] || 'bg-violet-500';
+                    const cMeta = getCategoryMeta(cat);
                     return `
                         <div class="space-y-1">
                             <div class="flex items-center justify-between text-[11px]">
-                                <span class="font-bold text-slate-700">${escapeHtml(cat)}</span>
+                                <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid ${escapeHtml(cMeta.icon)} text-[10px]"></i>
+                                    <span>${escapeHtml(cat)}</span>
+                                </span>
                                 <span class="text-slate-600 font-semibold">
                                     ${toPersianDigits(info.total)} کار (${toPersianDigits(sharePct)}٪)
                                     <span class="text-emerald-600 text-[10px]">• ${toPersianDigits(doneRatio)}٪ انجام</span>
                                 </span>
                             </div>
                             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${sharePct}%"></div>
+                                <div class="h-full ${cMeta.palette.dot} rounded-full transition-all duration-500" style="width: ${sharePct}%"></div>
                             </div>
                         </div>
                     `;
@@ -3803,9 +4720,8 @@
 
             let totalPendingDistKm = 0;
             if (appState.residence) {
-                tasks.filter(t => !t.completed).forEach(t => {
-                    totalPendingDistKm += haversineDistanceKm(appState.residence.lat, appState.residence.lng, t.lat, t.lng);
-                });
+                const opt = computeOptimizedRouteOrder(tasks, appState.residence);
+                totalPendingDistKm = opt.totalRouteKm;
             }
 
             const geoPct = total > 0 ? Math.round((geoCount / total) * 100) : 0;
@@ -3813,7 +4729,7 @@
 
             document.getElementById('statsExtraInsights').innerHTML = `
                 <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
-                    <div class="text-[10px] text-slate-500 font-semibold">مسافت کارهای مانده</div>
+                    <div class="text-[10px] text-slate-500 font-semibold">مسیر بهینه مانده</div>
                     <div class="text-sm font-extrabold text-blue-700 mt-1">
                         ${appState.residence ? `${toPersianDigits(totalPendingDistKm.toFixed(1))} کم` : 'مبدأ ثبت نشده'}
                     </div>
@@ -3984,6 +4900,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                 appState.residence = null;
                 appState.activeListId = 'personal';
                 appState.lastBackupAt = null;
+                appState.customCategories = [];
             }
 
             saveLocalState();
@@ -4028,6 +4945,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                         appState.currentUsername = rawUser;
                         appState.displayName = data.displayName || rawUser;
                         appState.residence = data.residence || null;
+                        appState.customCategories = Array.isArray(data.customCategories) ? data.customCategories : [];
                         appState.joinedListIds = Array.isArray(data.joinedListIds) ? data.joinedListIds : ['team-exec'];
                         appState.personalTasks = data.personalTasksJson ? JSON.parse(data.personalTasksJson) : [];
                         saveLocalState();
@@ -4064,6 +4982,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                         const data = snap.data();
                         if (data.personalTasksJson) appState.personalTasks = JSON.parse(data.personalTasksJson);
                         if (data.residence !== undefined) appState.residence = data.residence;
+                        if (Array.isArray(data.customCategories)) appState.customCategories = data.customCategories;
                         if (Array.isArray(data.joinedListIds)) appState.joinedListIds = data.joinedListIds;
                         saveLocalState(false);
                     }
@@ -4099,6 +5018,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                 username: appState.currentUsername || 'guest',
                 displayName: appState.displayName || '',
                 residence: appState.residence || null,
+                customCategories: appState.customCategories || [],
                 activeListId: appState.activeListId || 'personal',
                 joinedListIds: appState.joinedListIds || ['team-exec'],
                 allPublicLists: appState.allPublicLists || [defaultSharedList],
@@ -4154,6 +5074,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
 
                     appState.displayName = data.displayName !== undefined ? data.displayName : appState.displayName;
                     appState.residence = data.residence !== undefined ? data.residence : null;
+                    appState.customCategories = Array.isArray(data.customCategories) ? data.customCategories : [];
                     appState.activeListId = data.activeListId || 'personal';
                     if (Array.isArray(data.joinedListIds) && data.joinedListIds.length > 0) {
                         appState.joinedListIds = data.joinedListIds;
@@ -4428,6 +5349,23 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             closeHeaderMenu,
             toggleThemeMode,
             triggerPwaInstall,
+            requestBrowserNotificationPermission,
+            quickSearchOnMainMap,
+            jumpMainMapTo,
+            setQuickPersianDate,
+            openPersianDatePicker,
+            closePersianDatePicker,
+            togglePersianDatePicker,
+            changePersianCalMonth,
+            selectPersianCalendarDay,
+            toggleTodayOnlyFilter,
+            setTopCategoryFilter,
+            exportTasksToExcelCSV,
+            selectTaskCategory,
+            toggleCustomCategoryCreator,
+            renderCustomCategoryPickers,
+            saveNewCustomCategory,
+            deleteCustomCategory,
             openSortCriteriaModal,
             closeSortCriteriaModal,
             selectSortCriteria,
@@ -4502,6 +5440,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
         window.addEventListener('DOMContentLoaded', () => {
             initTheme();
             initPWA();
+            updateNotificationBellUI();
             loadLocalState();
             checkIncomingShareLink();
             initMap();
