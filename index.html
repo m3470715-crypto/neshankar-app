@@ -56,7 +56,6 @@
             overflow: hidden;
             -webkit-tap-highlight-color: transparent;
         }
-        /* تنظیمات اختصاصی پاپ‌آپ Leaflet برای راست‌به‌چپ */
         .leaflet-popup-content-wrapper {
             border-radius: 16px !important;
             padding: 4px !important;
@@ -73,7 +72,6 @@
             font-family: 'Vazirmatn', sans-serif !important;
             z-index: 1;
         }
-        /* اسکرول‌بار ظریف */
         .custom-scroll::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -91,11 +89,6 @@
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
-        }
-        /* انیمیشن پالس برای پین در حال انتخاب */
-        @keyframes pinBounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-4px); }
         }
         .custom-marker-pin {
             transition: transform 0.2s ease;
@@ -257,7 +250,6 @@
             <div class="flex flex-col min-w-0">
                 <div class="flex items-center gap-1.5">
                     <select id="listSwitcher" onchange="switchList(this.value)" class="bg-transparent font-bold text-sm sm:text-base text-slate-800 focus:outline-none cursor-pointer truncate max-w-[150px] sm:max-w-[220px]">
-                        <!-- گزینه‌ها با JS پر می‌شوند -->
                     </select>
                 </div>
                 <div class="flex items-center gap-1.5 text-[11px] text-slate-500 flex-wrap">
@@ -277,20 +269,17 @@
 
         <!-- دکمه‌های عملیاتی بالا -->
         <div class="flex items-center gap-1.5 shrink-0">
-            <!-- دکمه ثبت کار جدید -->
             <button id="headerAddBtn" onclick="openTaskModal()" class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
                 <i class="fa-solid fa-plus"></i>
                 <span class="hidden sm:inline">کار جدید</span>
             </button>
 
-            <!-- منوی کشویی امکانات و تنظیمات -->
             <div class="relative" id="headerMenuWrapper">
                 <button id="headerMenuBtn" onclick="toggleHeaderMenu(event)" title="منو و تنظیمات" class="p-2.5 sm:px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-slate-700 transition flex items-center gap-1.5 text-xs font-semibold">
                     <i class="fa-solid fa-bars text-sm"></i>
                     <span class="hidden sm:inline">منو</span>
                 </button>
 
-                <!-- بدنه منوی کشویی -->
                 <div id="headerMenuDropdown" class="hidden absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-2xl border border-slate-200/80 py-2 z-50 overflow-hidden">
                     <button onclick="closeHeaderMenu(); openAccountModal()" class="w-full px-3.5 py-2.5 hover:bg-emerald-50/70 text-right flex items-center gap-3 transition">
                         <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -367,17 +356,16 @@
         </div>
     </header>
 
-    <!-- بدنه اصلی: در دسکتاپ Split View و در موبایل تب نقشه / لیست -->
+    <!-- بدنه اصلی -->
     <main class="flex-1 flex relative overflow-hidden">
 
         <!-- پنل لیست کارها -->
         <aside id="listPanel" class="w-full lg:w-[420px] xl:w-[450px] bg-slate-50 border-l border-slate-200 flex-col h-full z-20 hidden lg:flex">
-            <!-- نوار جستجو و مرتب‌سازی هوشمند -->
             <div class="p-3 bg-white border-b border-slate-200/80 space-y-2.5 shrink-0">
                 <div class="flex items-center gap-2">
                     <div class="relative flex-1">
                         <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input id="searchInput" type="text" oninput="renderTasks()" placeholder="جستجو در عنوان، شخص، آدرس..." class="w-full pr-9 pl-3 py-2 bg-slate-100 border border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-sm focus:outline-none transition">
+                        <input id="searchInput" type="text" oninput="renderTasks()" placeholder="جستجو در عنوان، آدرس، شخص..." class="w-full pr-9 pl-3 py-2 bg-slate-100 border border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-sm focus:outline-none transition">
                     </div>
                     <button id="smartSortBtn" onclick="toggleSmartRouteSort()" title="مرتب‌سازی هوشمند بر اساس نزدیک‌ترین مسیر" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
                         <i class="fa-solid fa-route text-blue-600"></i>
@@ -385,29 +373,27 @@
                     </button>
                 </div>
 
-                <!-- فیلترهای ترکیبی (وضعیت، دسته‌بندی، شخص) -->
+                <!-- نوار وضعیت + انتخاب معیار سورت/فیلتر با پنجره بازشونده -->
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                     <button onclick="setStatusFilter('all')" data-status="all" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white shrink-0 transition">همه</button>
                     <button onclick="setStatusFilter('pending')" data-status="pending" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌نشده</button>
                     <button onclick="setStatusFilter('completed')" data-status="completed" class="status-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0 transition">انجام‌شده</button>
 
-                    <div class="h-4 w-[1px] bg-slate-300 mx-1 shrink-0"></div>
+                    <div class="h-4 w-[1px] bg-slate-300 mx-0.5 shrink-0"></div>
 
-                    <select id="categoryFilter" onchange="renderTasks()" class="bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-lg focus:outline-none shrink-0 cursor-pointer">
-                        <option value="">همه دسته‌ها</option>
-                        <option value="عمومی">عمومی</option>
-                        <option value="جلسات">جلسات</option>
-                        <option value="تحویل">تحویل</option>
-                        <option value="خرید">خرید</option>
-                        <option value="شخصی">شخصی</option>
-                    </select>
+                    <!-- دکمه آیکون‌دار برای باز کردن پنجره انتخاب نوع سورت/فیلتر (منطقه، شخص، کار، دسته‌بندی) -->
+                    <button type="button" onclick="openSortCriteriaModal()" title="انتخاب معیار فیلتر و مرتب‌سازی (منطقه، شخص، کار...)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                        <i id="sortCriteriaIcon" class="fa-solid fa-sliders text-[11px]"></i>
+                        <span id="sortCriteriaBtnLabel">بر اساس منطقه</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
+                    </button>
 
-                    <select id="personFilter" onchange="renderTasks()" class="bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-lg focus:outline-none shrink-0 cursor-pointer">
-                        <option value="">همه اشخاص</option>
+                    <!-- کادر انتخاب مقادیر پویا (نام مناطق، اشخاص، کارها یا دسته‌ها) -->
+                    <select id="dynamicSortValueSelect" onchange="renderTasks()" class="bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-lg focus:outline-none shrink-0 cursor-pointer max-w-[145px] truncate">
+                        <option value="">همه مناطق</option>
                     </select>
                 </div>
 
-                <!-- بنر اطلاع‌رسانی مرتب‌سازی هوشمند -->
                 <div id="smartSortBanner" class="hidden items-center justify-between gap-2 bg-blue-50 border border-blue-200 text-blue-800 px-3 py-2 rounded-xl text-xs">
                     <span class="flex items-center gap-1.5 min-w-0">
                         <i class="fa-solid fa-house text-amber-600 shrink-0"></i>
@@ -420,9 +406,7 @@
                 </div>
             </div>
 
-            <!-- کانتینر کارت‌های کارها -->
             <div id="taskListContainer" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3 pb-24 lg:pb-6">
-                <!-- کارت‌ها با JS ساخته می‌شوند -->
             </div>
         </aside>
 
@@ -430,14 +414,12 @@
         <section id="mapPanel" class="flex-1 relative h-full w-full">
             <div id="map" class="w-full h-full"></div>
 
-            <!-- راهنمای شناور بالای نقشه -->
             <div class="absolute top-3 right-3 left-3 sm:left-auto z-10 pointer-events-none flex flex-col sm:flex-row justify-between sm:justify-start items-stretch sm:items-center gap-2">
                 <div id="normalMapHint" class="pointer-events-auto bg-white/95 backdrop-blur-md px-3 py-2 rounded-2xl shadow-md border border-slate-200/80 text-xs text-slate-700 flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse"></span>
-                    <span id="mapHintText">برای ثبت کار جدید، روی هر نقطه از نقشه بزنید</span>
+                    <span id="mapHintText">برای ثبت کار جدید و دریافت خودکار آدرس، روی نقشه بزنید</span>
                 </div>
 
-                <!-- بنر حالت انتخاب محل اقامت روی نقشه -->
                 <div id="pickResidenceBanner" class="hidden pointer-events-auto bg-amber-500 text-white px-3.5 py-2 rounded-2xl shadow-lg border border-amber-400 text-xs font-semibold flex items-center justify-between gap-3">
                     <span class="flex items-center gap-2">
                         <i class="fa-solid fa-house animate-bounce"></i>
@@ -447,7 +429,6 @@
                 </div>
             </div>
 
-            <!-- دکمه‌های شناور روی نقشه -->
             <div class="absolute bottom-20 lg:bottom-6 left-3 z-10 flex flex-col gap-2">
                 <button onclick="locateUserOnMap()" title="موقعیت فعلی من" class="w-11 h-11 rounded-2xl bg-white shadow-lg border border-slate-200 text-slate-700 hover:text-blue-600 flex items-center justify-center transition active:scale-95">
                     <i class="fa-solid fa-location-crosshairs text-lg"></i>
@@ -457,7 +438,6 @@
                 </button>
             </div>
 
-            <!-- راهنمای رنگ پین‌ها (Legend) -->
             <div class="absolute bottom-20 lg:bottom-6 right-3 z-10 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md border border-slate-200/80 text-[11px] flex items-center gap-3 text-slate-600">
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>در انتظار</span>
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>انجام‌شده</span>
@@ -487,10 +467,82 @@
         </button>
     </nav>
 
+    <!-- ================= مودال انتخاب معیار سورت و فیلتر (منطقه، شخص، کار، دسته‌بندی) ================= -->
+    <div id="sortCriteriaModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i class="fa-solid fa-sliders"></i>
+                    </span>
+                    <span>انتخاب معیار دسته‌بندی و فیلتر</span>
+                </h3>
+                <button type="button" onclick="closeSortCriteriaModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500">انتخاب کنید لیست بر چه اساسی دسته‌بندی شود تا گزینه‌های آن نمایش داده شوند:</p>
+
+            <div class="space-y-2">
+                <button type="button" onclick="selectSortCriteria('region')" data-criteria="region" class="criteria-option-btn w-full p-3 rounded-2xl border text-right flex items-center justify-between transition">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </span>
+                        <div>
+                            <div class="font-bold text-xs text-slate-800">بر اساس منطقه / محله</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">نمایش محله‌ها و خیابان‌های نشان‌شده روی نقشه</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
+                </button>
+
+                <button type="button" onclick="selectSortCriteria('person')" data-criteria="person" class="criteria-option-btn w-full p-3 rounded-2xl border text-right flex items-center justify-between transition">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <div>
+                            <div class="font-bold text-xs text-slate-800">بر اساس نام شخص</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">نمایش اسامی اشخاص مرتبط با کارها</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
+                </button>
+
+                <button type="button" onclick="selectSortCriteria('task')" data-criteria="task" class="criteria-option-btn w-full p-3 rounded-2xl border text-right flex items-center justify-between transition">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-list-check"></i>
+                        </span>
+                        <div>
+                            <div class="font-bold text-xs text-slate-800">بر اساس عنوان کار</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">نمایش و مرتب‌سازی بر اساس نام کارهای ثبت‌شده</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
+                </button>
+
+                <button type="button" onclick="selectSortCriteria('category')" data-criteria="category" class="criteria-option-btn w-full p-3 rounded-2xl border text-right flex items-center justify-between transition">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-tags"></i>
+                        </span>
+                        <div>
+                            <div class="font-bold text-xs text-slate-800">بر اساس دسته‌بندی</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">جلسات، تحویل، خرید، شخصی و عمومی</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-circle-check text-indigo-600 text-base criteria-check hidden"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= مودال ثبت / ویرایش کار ================= -->
     <div id="taskModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
-            <!-- هدر مودال -->
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <h2 id="taskModalTitle" class="font-bold text-base text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-circle-plus text-blue-600"></i>
@@ -501,19 +553,18 @@
                 </button>
             </div>
 
-            <!-- فرم ثبت و ویرایش کار -->
             <form id="taskForm" onsubmit="saveTask(event)" class="p-5 overflow-y-auto custom-scroll space-y-4">
                 <input type="hidden" id="taskId">
                 <input type="hidden" id="taskLat">
                 <input type="hidden" id="taskLng">
 
-                <!-- مختصات انتخاب‌شده و مکان‌یابی با آدرس -->
+                <!-- مختصات انتخاب‌شده و جستجوی موقعیت -->
                 <div class="bg-blue-50/80 border border-blue-100 rounded-2xl p-3 space-y-2.5 text-xs">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2 text-blue-800">
                             <i class="fa-solid fa-map-pin text-blue-600 text-sm"></i>
                             <div class="flex flex-col">
-                                <span class="text-[10px] text-blue-600 font-medium">موقعیت روی نقشه</span>
+                                <span class="text-[10px] text-blue-600 font-medium">موقعیت انتخاب‌شده روی نقشه</span>
                                 <span id="coordDisplay" dir="ltr" class="font-mono font-semibold">35.6997, 51.3380</span>
                             </div>
                         </div>
@@ -523,12 +574,11 @@
                         </button>
                     </div>
 
-                    <!-- جستجوی دقیق آدرس / خیابان / محله / مختصات روی نقشه -->
                     <div class="pt-2 border-t border-blue-200/60 space-y-2">
                         <div class="flex items-center gap-1.5">
                             <div class="relative flex-1">
                                 <i class="fa-solid fa-magnifying-glass-location absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-400 text-xs"></i>
-                                <input id="taskAddressSearch" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault(); searchAddressOnMap();}" placeholder="جستجوی شهر، محله، خیابان یا مختصات..." class="w-full pr-8 pl-2.5 py-2 bg-white border border-blue-200 rounded-xl text-xs focus:border-blue-500 focus:outline-none">
+                                <input id="taskAddressSearch" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault(); searchAddressOnMap();}" placeholder="جستجوی نام شهر، محله، خیابان یا مختصات..." class="w-full pr-8 pl-2.5 py-2 bg-white border border-blue-200 rounded-xl text-xs focus:border-blue-500 focus:outline-none">
                             </div>
                             <button type="button" id="lookupAddressBtn" onclick="searchAddressOnMap()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-sm transition active:scale-95 shrink-0">
                                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -536,16 +586,13 @@
                             </button>
                         </div>
 
-                        <!-- لیست نتایج جستجو برای انتخاب دقیق توسط کاربر -->
                         <div id="addressSearchResults" class="hidden bg-white border border-blue-200 rounded-xl divide-y divide-slate-100 max-h-40 overflow-y-auto custom-scroll shadow-sm"></div>
 
-                        <!-- پیام راهنما در صورت وارد کردن کد پستی -->
                         <div id="postalNoticeBox" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-2.5 text-[11px] leading-relaxed">
                             <i class="fa-solid fa-circle-info text-amber-600 ml-1"></i>
                             بانک کد پستی ۱۰ رقمی ایران (GNAF) در نقشه آزاد وب در دسترس نیست؛ به همین دلیل برای جلوگیری از پین اشتباه، موقعیت تغییر داده نشد. لطفاً <b>نام خیابان/محله</b> را جستجو کنید یا روی نقشه بزنید (کد پستی شما در کادر زیر ذخیره شد).
                         </div>
 
-                        <!-- فیلد جداگانه ثبت کد پستی روی کارت کار -->
                         <div class="relative">
                             <i class="fa-solid fa-envelopes-bulk absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                             <input id="taskPostalCode" type="text" maxlength="11" placeholder="کد پستی ۱۰ رقمی (اختیاری - ذخیره روی کارت کار)" dir="ltr" class="w-full pr-8 pl-2.5 py-1.5 bg-white/80 border border-blue-200/70 rounded-xl text-xs text-left focus:bg-white focus:border-blue-500 focus:outline-none">
@@ -553,15 +600,35 @@
                     </div>
                 </div>
 
-                <!-- عنوان و توضیحات -->
+                <!-- عنوان، آدرس دقیق (خودکار + قابل ویرایش) و توضیحات جداگانه -->
                 <div class="space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">عنوان کار *</label>
                         <input id="taskTitle" type="text" required placeholder="مثلاً: تحویل بسته به علی" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none">
                     </div>
+
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">توضیحات / آدرس دقیق</label>
-                        <textarea id="taskDesc" rows="2" placeholder="جزئیات بیشتر، پلاک، طبقه..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none"></textarea>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-blue-600"></i>
+                                <span>آدرس دقیق (دریافت خودکار از نقشه و قابل ویرایش)</span>
+                            </label>
+                            <button type="button" onclick="refreshAddressFromCurrentCoords()" class="text-[11px] text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-rotate text-[10px]"></i>
+                                <span>به‌روزرسانی از پین</span>
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <input id="taskAddress" type="text" placeholder="در حال دریافت آدرس یا وارد کردن دستی (پلاک، طبقه...)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none">
+                            <span id="reverseGeoSpinner" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-blue-600 font-medium">
+                                <i class="fa-solid fa-spinner fa-spin ml-1"></i>دریافت آدرس...
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">توضیحات و یادداشت کار</label>
+                        <textarea id="taskDesc" rows="2" placeholder="توضیحات تکمیلی، کد تحویل، هماهنگی‌های لازم..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:outline-none"></textarea>
                     </div>
                 </div>
 
@@ -628,7 +695,6 @@
 
                 <!-- پیوست عکس و ویس -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <!-- عکس -->
                     <div class="border border-dashed border-slate-300 rounded-2xl p-3 bg-slate-50/70">
                         <label class="flex items-center justify-between cursor-pointer text-xs font-semibold text-slate-700">
                             <span><i class="fa-solid fa-camera text-blue-600 ml-1.5"></i>پیوست عکس</span>
@@ -643,7 +709,6 @@
                         </div>
                     </div>
 
-                    <!-- یادداشت صوتی -->
                     <div class="border border-dashed border-slate-300 rounded-2xl p-3 bg-slate-50/70 flex flex-col justify-between">
                         <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
                             <span><i class="fa-solid fa-microphone text-rose-500 ml-1.5"></i>یادداشت صوتی</span>
@@ -659,7 +724,6 @@
                     </div>
                 </div>
 
-                <!-- دکمه‌های ذخیره -->
                 <div class="flex items-center gap-2 pt-2">
                     <button type="submit" class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/20 transition">
                         ذخیره کار
@@ -672,7 +736,7 @@
         </div>
     </div>
 
-    <!-- ================= مودال مسیریابی (ارسال به مسیریاب‌ها) ================= -->
+    <!-- ================= مودال مسیریابی ================= -->
     <div id="navModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
@@ -704,7 +768,6 @@
                 </a>
             </div>
 
-            <!-- نمایش و کپی مختصات دقیق مقصد -->
             <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs">
                 <span id="navCoordsText" dir="ltr" class="font-mono text-slate-600 font-semibold"></span>
                 <button type="button" onclick="copyNavCoords()" class="text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 shrink-0">
@@ -729,7 +792,6 @@
             </div>
 
             <div class="p-5 overflow-y-auto custom-scroll space-y-4">
-                <!-- نام نمایشی کاربر و وضعیت سرور -->
                 <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">نام نمایشی شما در لیست‌های مشترک</label>
@@ -753,7 +815,6 @@
                             <button onclick="copyUserId()" class="text-indigo-600 hover:text-indigo-800 font-bold shrink-0">کپی</button>
                         </div>
 
-                        <!-- کادر تنظیمات Firebase -->
                         <div id="cloudConfigBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 space-y-2">
                             <p class="text-[11px] text-indigo-900 leading-relaxed">
                                 سرور پروژه <b>neshankar-8a8a7</b> به‌صورت پیش‌فرض متصل است. در صورت نیاز می‌توانید تنظیمات Firebase جدید را (به صورت JSON یا متن خام کپی‌شده از کنسول) اینجا جای‌گذاری کنید:
@@ -767,18 +828,15 @@
                     </div>
                 </div>
 
-                <!-- لیست‌های مشترک من و کدهای دعوت -->
                 <div class="space-y-2">
                     <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-key text-indigo-500"></i>
                         <span>لیست‌های مشترک شما (کد دعوت، ویرایش و حذف)</span>
                     </h4>
                     <div id="mySharedListsContainer" class="space-y-2">
-                        <!-- با JS پر می‌شود -->
                     </div>
                 </div>
 
-                <!-- ساخت لیست مشترک جدید -->
                 <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3 space-y-2">
                     <label class="block text-xs font-bold text-indigo-900">ساخت لیست مشترک جدید</label>
                     <div class="flex gap-2">
@@ -789,7 +847,6 @@
                     </div>
                 </div>
 
-                <!-- عضویت با کد دعوت -->
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
                     <label class="block text-xs font-bold text-slate-700">عضویت در لیست مشترک دیگران</label>
                     <div class="flex gap-2">
@@ -800,7 +857,6 @@
                     </div>
                 </div>
 
-                <!-- شبیه‌سازی سطوح دسترسی (فقط در لیست‌های مشترک) -->
                 <div id="roleSimulatorSection" class="hidden space-y-2 pt-1 border-t border-slate-100">
                     <div class="text-xs font-bold text-slate-700">تست سطح دسترسی شما در این لیست مشترک:</div>
                     <div class="grid grid-cols-2 gap-2">
@@ -870,7 +926,6 @@
     <!-- ================= مودال آمار و گزارش‌های نموداری ================= -->
     <div id="statsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
-            <!-- هدر مودال آمار -->
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0 bg-gradient-to-l from-violet-50/70 to-white">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
@@ -892,9 +947,7 @@
                 </div>
             </div>
 
-            <!-- بدنه قابل اسکرول آمار -->
             <div class="p-5 overflow-y-auto custom-scroll space-y-5 bg-slate-50/60">
-                <!-- انتخابگر محدوده گزارش -->
                 <div class="flex items-center justify-between gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
                     <button id="statsScopeCurrentBtn" onclick="setStatsScope('current')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm transition">
                         لیست فعلی
@@ -904,7 +957,6 @@
                     </button>
                 </div>
 
-                <!-- ردیف ۱: کارت‌های خلاصه KPI -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
                         <div class="flex items-center justify-between text-slate-500 text-[11px] font-semibold">
@@ -952,7 +1004,6 @@
                     </div>
                 </div>
 
-                <!-- ردیف ۲: نمودار دایره‌ای پیشرفت + نمودار دسته‌بندی‌ها -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col justify-between">
                         <div class="flex items-center justify-between mb-3">
@@ -1008,7 +1059,6 @@
                     </div>
                 </div>
 
-                <!-- ردیف ۳: گزارش کارهای متعدد اشخاص -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -1025,7 +1075,6 @@
                     <div id="statsPeopleChart" class="space-y-2.5"></div>
                 </div>
 
-                <!-- ردیف ۴: گزارش تکمیلی و هوشمند -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
                     <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
@@ -1053,7 +1102,6 @@
             </div>
 
             <div class="p-5 overflow-y-auto custom-scroll space-y-4">
-                <!-- وضعیت کاربر فعلی -->
                 <div id="loggedInUserCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
@@ -1074,7 +1122,6 @@
                     </p>
                 </div>
 
-                <!-- فرم ورود یا ثبت‌نام با نام کاربری -->
                 <div id="authFormCard" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
                     <div>
                         <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -1099,14 +1146,12 @@
                         </button>
                     </div>
 
-                    <!-- لیست حساب‌های ذخیره‌شده روی این دستگاه -->
                     <div id="savedAccountsWrapper" class="hidden pt-2 border-t border-slate-200/80 space-y-1.5">
                         <div class="text-[11px] font-semibold text-slate-600">حساب‌های ثبت‌شده روی این دستگاه:</div>
                         <div id="savedAccountsList" class="flex flex-wrap gap-1.5"></div>
                     </div>
                 </div>
 
-                <!-- بخش پشتیبان‌گیری و بازیابی اطلاعات -->
                 <div class="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -1169,7 +1214,7 @@
         </div>
     </div>
 
-    <!-- ================= مودال تأیید حذف (کار یا لیست مشترک) ================= -->
+    <!-- ================= مودال تأیید حذف ================= -->
     <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-5 text-center space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto text-xl">
@@ -1285,7 +1330,8 @@
                 id: 't1',
                 listId: 'personal',
                 title: 'تحویل بسته به علی',
-                description: 'تحویل مرسوله پستی در ضلع شمالی میدان ولیعصر، پلاک ۴۲',
+                address: 'تهران، ضلع شمالی میدان ولیعصر، پلاک ۴۲',
+                description: 'تحویل مرسوله پستی و دریافت رسید امضاشده',
                 lat: 35.7117,
                 lng: 51.4070,
                 date: '1405/09/25',
@@ -1306,7 +1352,8 @@
                 id: 't2',
                 listId: 'personal',
                 title: 'جلسه کاری در سعادت‌آباد',
-                description: 'بررسی قرارداد پروژه جدید در بلوار سرو غربی',
+                address: 'تهران، سعادت‌آباد، بلوار سرو غربی',
+                description: 'بررسی قرارداد پروژه جدید',
                 lat: 35.7805,
                 lng: 51.3746,
                 date: '1405/09/26',
@@ -1327,7 +1374,8 @@
                 id: 't3',
                 listId: 'personal',
                 title: 'پیگیری فاکتور چاپ با علی',
-                description: 'دریافت نسخه نهایی فاکتور و امضا در خیابان کارگر',
+                address: 'تهران، خیابان کارگر شمالی',
+                description: 'دریافت نسخه نهایی فاکتور و امضا',
                 lat: 35.7010,
                 lng: 51.3912,
                 date: '1405/09/25',
@@ -1368,6 +1416,7 @@
                     id: 't4',
                     listId: 'team-exec',
                     title: 'بازدید فنی پروژه ونک',
+                    address: 'تهران، میدان ونک، خیابان ملاصدرا',
                     description: 'بررسی نصب تجهیزات و ارسال عکس گزارش برای مدیر',
                     lat: 35.7575,
                     lng: 51.4100,
@@ -1390,6 +1439,7 @@
 
         let map, markersLayer, geofenceLayer, userLocationMarker, residenceMarker;
         let currentStatusFilter = 'all';
+        let currentSortCriteria = 'region'; // 'region' | 'person' | 'task' | 'category'
         let smartRouteSortEnabled = false;
         let isPickingResidence = false;
         let pendingSmartSort = false;
@@ -1404,6 +1454,7 @@
         let taskMarkersMap = {};
         let statsScope = 'current';
         let alertedGeofenceTaskIds = new Set();
+        let reverseGeoRequestCounter = 0;
 
         // ================= توابع بررسی مالکیت و دسترسی لیست‌های مشترک =================
         function isListOwner(list) {
@@ -1885,6 +1936,72 @@
             } catch (e) {}
         }
 
+        // ================= دریافت خودکار آدرس دقیق از مختصات (Reverse Geocoding) =================
+        async function fetchReverseGeocodedAddress(lat, lng) {
+            const addressInput = document.getElementById('taskAddress');
+            const spinner = document.getElementById('reverseGeoSpinner');
+            if (!addressInput) return;
+
+            const reqId = ++reverseGeoRequestCounter;
+            if (spinner) spinner.classList.remove('hidden');
+
+            let resolvedAddress = '';
+
+            try {
+                const photonUrl = `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}`;
+                const res = await fetch(photonUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.features) && data.features.length > 0) {
+                        const p = data.features[0].properties || {};
+                        const parts = [p.state, p.city || p.county, p.district || p.suburb, p.street, p.name, p.housenumber]
+                            .filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+                        if (parts.length > 0) {
+                            resolvedAddress = parts.join('، ');
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            if (!resolvedAddress) {
+                try {
+                    const nomUrl = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=fa&zoom=18`;
+                    const res = await fetch(nomUrl);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.address) {
+                            const a = data.address;
+                            const parts = [
+                                a.state || a.province,
+                                a.city || a.town || a.county,
+                                a.suburb || a.neighbourhood || a.district,
+                                a.road || a.pedestrian || a.residential,
+                                a.house_number
+                            ].filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+                            resolvedAddress = parts.length > 0 ? parts.join('، ') : (data.display_name || '');
+                        } else if (data && data.display_name) {
+                            resolvedAddress = data.display_name;
+                        }
+                    }
+                } catch (e2) {}
+            }
+
+            if (reqId !== reverseGeoRequestCounter) return;
+            if (spinner) spinner.classList.add('hidden');
+
+            if (resolvedAddress) {
+                addressInput.value = resolvedAddress;
+            }
+        }
+
+        function refreshAddressFromCurrentCoords() {
+            const lat = parseFloat(document.getElementById('taskLat').value);
+            const lng = parseFloat(document.getElementById('taskLng').value);
+            if (isNaN(lat) || isNaN(lng)) return;
+            fetchReverseGeocodedAddress(lat, lng);
+            showToast('در حال دریافت آدرس از موقعیت پین...', 'info');
+        }
+
         // ================= مدیریت محل اقامت / مبدأ حرکت =================
         function openResidenceModal() {
             const modal = document.getElementById('residenceModal');
@@ -2081,22 +2198,114 @@
             fitAllMarkers();
         }
 
-        // ================= مدیریت لیست و رندر کارها + پین‌های نقشه =================
+        // ================= سیستم سورت و فیلتر چندحالته (منطقه، شخص، عنوان کار، دسته‌بندی) =================
         function getTasksForCurrentList() {
             const currentList = getCurrentList();
             const pool = currentList.type === 'shared' ? appState.sharedTasks : appState.personalTasks;
             return pool.filter(t => t.listId === currentList.id);
         }
 
-        function updatePersonFilterOptions() {
-            const select = document.getElementById('personFilter');
-            if (!select) return;
-            const currentVal = select.value;
-            const listTasks = getTasksForCurrentList();
-            const uniquePeople = Array.from(new Set(listTasks.map(t => (t.person || '').trim()).filter(Boolean)));
+        function extractRegionLabelFromTask(task) {
+            const raw = (task.address || '').trim();
+            if (!raw) return '';
+            const parts = raw
+                .split(/[،,\-]+/)
+                .map(s => s.trim())
+                .filter(s => s && !/^پلاک\s*\d+/.test(s) && !/^واحد\s*\d+/.test(s) && !/^طبقه\s*\d+/.test(s));
+            if (parts.length === 0) return raw;
+            if (parts.length === 1) return parts[0];
+            // ترکیب محله/منطقه و خیابان اصلی (مثلاً: «تهران، سعادت‌آباد» یا «میدان ولیعصر»)
+            return parts.slice(0, 2).join('، ');
+        }
 
-            select.innerHTML = '<option value="">همه اشخاص</option>' +
-                uniquePeople.map(p => `<option value="${escapeHtml(p)}" ${p === currentVal ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
+        function openSortCriteriaModal() {
+            document.querySelectorAll('.criteria-option-btn').forEach(btn => {
+                const isSelected = btn.dataset.criteria === currentSortCriteria;
+                const checkIcon = btn.querySelector('.criteria-check');
+                if (isSelected) {
+                    btn.className = 'criteria-option-btn w-full p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 text-right flex items-center justify-between transition';
+                    if (checkIcon) checkIcon.classList.remove('hidden');
+                } else {
+                    btn.className = 'criteria-option-btn w-full p-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-right flex items-center justify-between transition';
+                    if (checkIcon) checkIcon.classList.add('hidden');
+                }
+            });
+
+            const modal = document.getElementById('sortCriteriaModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSortCriteriaModal() {
+            const modal = document.getElementById('sortCriteriaModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectSortCriteria(criteria) {
+            currentSortCriteria = criteria;
+            const select = document.getElementById('dynamicSortValueSelect');
+            if (select) select.value = '';
+            closeSortCriteriaModal();
+            updateDynamicSortDropdown(true);
+            renderTasks();
+
+            const labels = {
+                region: 'بر اساس منطقه / محله',
+                person: 'بر اساس نام شخص',
+                task: 'بر اساس عنوان کار',
+                category: 'بر اساس دسته‌بندی'
+            };
+            showToast(`دسته‌بندی لیست روی «${labels[criteria]}» قرار گرفت.`, 'info');
+        }
+
+        function updateDynamicSortDropdown(resetSelection = false) {
+            const select = document.getElementById('dynamicSortValueSelect');
+            const btnLabel = document.getElementById('sortCriteriaBtnLabel');
+            const btnIcon = document.getElementById('sortCriteriaIcon');
+            if (!select) return;
+
+            const prevVal = resetSelection ? '' : select.value;
+            const listTasks = getTasksForCurrentList();
+
+            if (currentSortCriteria === 'region') {
+                if (btnLabel) btnLabel.textContent = 'بر اساس منطقه';
+                if (btnIcon) btnIcon.className = 'fa-solid fa-map-location-dot text-[11px]';
+
+                const regions = Array.from(new Set(
+                    listTasks.map(t => extractRegionLabelFromTask(t)).filter(Boolean)
+                )).sort((a, b) => a.localeCompare(b, 'fa'));
+
+                select.innerHTML = '<option value="">همه مناطق</option>' +
+                    regions.map(r => `<option value="${escapeHtml(r)}" ${r === prevVal ? 'selected' : ''}>📍 ${escapeHtml(r)}</option>`).join('');
+            } else if (currentSortCriteria === 'person') {
+                if (btnLabel) btnLabel.textContent = 'بر اساس شخص';
+                if (btnIcon) btnIcon.className = 'fa-solid fa-user text-[11px]';
+
+                const people = Array.from(new Set(
+                    listTasks.map(t => (t.person || '').trim()).filter(Boolean)
+                )).sort((a, b) => a.localeCompare(b, 'fa'));
+
+                select.innerHTML = '<option value="">همه اشخاص</option>' +
+                    people.map(p => `<option value="${escapeHtml(p)}" ${p === prevVal ? 'selected' : ''}>👤 ${escapeHtml(p)}</option>`).join('');
+            } else if (currentSortCriteria === 'task') {
+                if (btnLabel) btnLabel.textContent = 'بر اساس کار';
+                if (btnIcon) btnIcon.className = 'fa-solid fa-list-check text-[11px]';
+
+                const titles = Array.from(new Set(
+                    listTasks.map(t => (t.title || '').trim()).filter(Boolean)
+                )).sort((a, b) => a.localeCompare(b, 'fa'));
+
+                select.innerHTML = '<option value="">همه کارها (الفبایی)</option>' +
+                    titles.map(title => `<option value="${escapeHtml(title)}" ${title === prevVal ? 'selected' : ''}>📌 ${escapeHtml(title)}</option>`).join('');
+            } else if (currentSortCriteria === 'category') {
+                if (btnLabel) btnLabel.textContent = 'بر اساس دسته';
+                if (btnIcon) btnIcon.className = 'fa-solid fa-tags text-[11px]';
+
+                const categories = ['عمومی', 'جلسات', 'تحویل', 'خرید', 'شخصی'];
+                select.innerHTML = '<option value="">همه دسته‌ها</option>' +
+                    categories.map(c => `<option value="${c}" ${c === prevVal ? 'selected' : ''}>🏷 ${c}</option>`).join('');
+            }
         }
 
         function setStatusFilter(status) {
@@ -2150,8 +2359,7 @@
         function renderTasks() {
             const container = document.getElementById('taskListContainer');
             const searchQuery = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-            const catFilter = document.getElementById('categoryFilter')?.value || '';
-            const personFilter = document.getElementById('personFilter')?.value || '';
+            const selectedDynamicVal = document.getElementById('dynamicSortValueSelect')?.value || '';
 
             const allListTasks = getTasksForCurrentList();
             const pendingCount = allListTasks.filter(t => !t.completed).length;
@@ -2161,10 +2369,16 @@
             let filtered = allListTasks.filter(t => {
                 if (currentStatusFilter === 'pending' && t.completed) return false;
                 if (currentStatusFilter === 'completed' && !t.completed) return false;
-                if (catFilter && t.category !== catFilter) return false;
-                if (personFilter && (t.person || '').trim() !== personFilter) return false;
+
+                if (selectedDynamicVal) {
+                    if (currentSortCriteria === 'region' && extractRegionLabelFromTask(t) !== selectedDynamicVal) return false;
+                    if (currentSortCriteria === 'person' && (t.person || '').trim() !== selectedDynamicVal) return false;
+                    if (currentSortCriteria === 'task' && (t.title || '').trim() !== selectedDynamicVal) return false;
+                    if (currentSortCriteria === 'category' && (t.category || 'عمومی') !== selectedDynamicVal) return false;
+                }
+
                 if (searchQuery) {
-                    const hay = `${t.title} ${t.description} ${t.person} ${t.category} ${t.postalCode || ''}`.toLowerCase();
+                    const hay = `${t.title} ${t.address || ''} ${t.description} ${t.person} ${t.category} ${t.postalCode || ''}`.toLowerCase();
                     if (!hay.includes(searchQuery)) return false;
                 }
                 return true;
@@ -2180,6 +2394,18 @@
             } else {
                 filtered = [...filtered].sort((a, b) => {
                     if (a.completed !== b.completed) return a.completed ? 1 : -1;
+                    if (currentSortCriteria === 'region') {
+                        return extractRegionLabelFromTask(a).localeCompare(extractRegionLabelFromTask(b), 'fa');
+                    }
+                    if (currentSortCriteria === 'person') {
+                        return (a.person || 'ی').localeCompare(b.person || 'ی', 'fa');
+                    }
+                    if (currentSortCriteria === 'task') {
+                        return (a.title || '').localeCompare(b.title || '', 'fa');
+                    }
+                    if (currentSortCriteria === 'category') {
+                        return (a.category || '').localeCompare(b.category || '', 'fa');
+                    }
                     return (a.date || '').localeCompare(b.date || '');
                 });
             }
@@ -2193,7 +2419,7 @@
                             <i class="fa-solid fa-map-location-dot"></i>
                         </div>
                         <p class="font-bold text-sm text-slate-700">کاری برای نمایش وجود ندارد</p>
-                        <p class="text-xs text-slate-500">روی هر نقطه از نقشه کلیک کنید یا دکمه «کار جدید» را بزنید.</p>
+                        <p class="text-xs text-slate-500">فیلتر انتخاب‌شده را تغییر دهید یا روی نقشه کار جدید ثبت کنید.</p>
                     </div>
                 `;
                 return;
@@ -2217,7 +2443,8 @@
                                 </button>
                                 <div class="min-w-0">
                                     <h3 class="font-bold text-sm ${task.completed ? 'line-through text-slate-400' : 'text-slate-800'} leading-snug">${escapeHtml(task.title)}</h3>
-                                    ${task.description ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(task.description)}</p>` : ''}
+                                    ${task.address ? `<div class="text-xs text-blue-700 font-medium mt-1 flex items-start gap-1"><i class="fa-solid fa-location-dot text-[11px] mt-0.5 shrink-0"></i><span class="line-clamp-2">${escapeHtml(task.address)}</span></div>` : ''}
+                                    ${task.description ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(task.description)}</p>` : ''}
                                 </div>
                             </div>
                             <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">${escapeHtml(task.category || 'عمومی')}</span>
@@ -2237,13 +2464,16 @@
                         ${task.completed && task.completedBy ? `<div class="text-[10px] text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">انجام‌شده توسط ${escapeHtml(task.completedBy)} ${task.completedAt ? 'در ' + toPersianDigits(task.completedAt) : ''}</div>` : ''}
 
                         <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
                                 <button onclick="event.stopPropagation(); openNavModal('${task.id}')" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center gap-1 transition">
                                     <i class="fa-solid fa-diamond-turn-right"></i>مسیریابی
                                 </button>
+                                <button onclick="event.stopPropagation(); shareTaskDetails('${task.id}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i class="fa-solid fa-share-nodes"></i>اشتراک
+                                </button>
                                 ${task.phone ? `<a href="tel:${escapeHtml(task.phone)}" onclick="event.stopPropagation()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1 transition"><i class="fa-solid fa-phone"></i>تماس</a>` : ''}
                             </div>
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-1 shrink-0">
                                 <button onclick="event.stopPropagation(); focusTaskOnMap('${task.id}')" title="نمایش روی نقشه" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-600 hover:text-blue-700 flex items-center justify-center transition">
                                     <i class="fa-solid fa-location-crosshairs text-xs"></i>
                                 </button>
@@ -2297,11 +2527,13 @@
                             <span class="font-bold text-sm text-slate-800">${escapeHtml(task.title)}</span>
                             <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${task.completed ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'} shrink-0">${task.completed ? 'انجام‌شده' : 'در انتظار'}</span>
                         </div>
+                        ${task.address ? `<div class="text-[11px] text-blue-700 font-medium">📍 ${escapeHtml(task.address)}</div>` : ''}
                         ${task.person ? `<div class="text-xs text-indigo-700 font-medium">👤 ${escapeHtml(task.person)}</div>` : ''}
                         ${task.date ? `<div class="text-[11px] text-slate-500">🗓 ${toPersianDigits(task.date)} ${task.time ? '• ' + toPersianDigits(task.time) : ''}</div>` : ''}
                         ${task.description ? `<p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(task.description)}</p>` : ''}
                         <div class="flex gap-1.5 pt-1">
                             <button onclick="openNavModal('${task.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-blue-600 text-white text-[11px] font-bold">مسیریابی</button>
+                            <button onclick="shareTaskDetails('${task.id}')" class="py-1.5 px-2.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold"><i class="fa-solid fa-share-nodes"></i></button>
                             <button onclick="toggleTaskComplete('${task.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">${task.completed ? 'بازگردانی' : 'انجام شد'}</button>
                         </div>
                     </div>
@@ -2324,6 +2556,49 @@
                     }).addTo(geofenceLayer);
                 }
             });
+        }
+
+        // ================= اشتراک‌گذاری کامل اطلاعات یک کار در پیام‌رسان‌ها =================
+        async function shareTaskDetails(taskId) {
+            const task = getAllActiveTasks().find(t => t.id === taskId);
+            if (!task) return;
+
+            const lat = Number(task.lat).toFixed(6);
+            const lng = Number(task.lng).toFixed(6);
+            const statusText = task.completed ? '✅ انجام‌شده' : '⏳ در انتظار انجام';
+
+            const lines = [
+                `📌 *${task.title}*`,
+                `وضعیت: ${statusText}`,
+                task.address ? `📍 آدرس: ${task.address}` : null,
+                task.description ? `📝 توضیحات: ${task.description}` : null,
+                task.date ? `🗓 زمان: ${toPersianDigits(task.date)}${task.time ? ' ساعت ' + toPersianDigits(task.time) : ''}` : null,
+                task.category ? `🏷 دسته‌بندی: ${task.category}` : null,
+                task.person ? `👤 شخص مرتبط: ${task.person}` : null,
+                task.phone ? `📞 تماس: ${task.phone}` : null,
+                task.postalCode ? `📮 کد پستی: ${task.postalCode}` : null,
+                ``,
+                `🗺 مسیریابی در نشان:`,
+                `https://nshn.ir/?lat=${lat}&lng=${lng}`,
+                `🌍 موقعیت در گوگل مپس:`,
+                `https://maps.google.com/?q=${lat},${lng}`
+            ].filter(line => line !== null);
+
+            const shareText = lines.join('\n');
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: `نشان‌کار: ${task.title}`,
+                        text: shareText
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            copyTextFallback(shareText, 'اطلاعات کامل کار و لینک نقشه کپی شد؛ در پیام‌رسان Paste کنید.');
         }
 
         function focusTaskOnMap(taskId) {
@@ -2399,6 +2674,7 @@
             clearVoice();
             document.getElementById('addressSearchResults').classList.add('hidden');
             document.getElementById('postalNoticeBox').classList.add('hidden');
+            document.getElementById('reverseGeoSpinner').classList.add('hidden');
 
             if (taskId) {
                 const task = getAllActiveTasks().find(t => t.id === taskId);
@@ -2409,6 +2685,7 @@
                 document.getElementById('taskLng').value = task.lng;
                 document.getElementById('coordDisplay').textContent = `${Number(task.lat).toFixed(4)}, ${Number(task.lng).toFixed(4)}`;
                 document.getElementById('taskTitle').value = task.title || '';
+                document.getElementById('taskAddress').value = task.address || '';
                 document.getElementById('taskDesc').value = task.description || '';
                 document.getElementById('taskDate').value = task.date || getTodayPersianDateStr();
                 document.getElementById('taskTime').value = task.time || '10:00';
@@ -2418,6 +2695,10 @@
                 document.getElementById('taskPhone').value = task.phone || '';
                 document.getElementById('taskPostalCode').value = task.postalCode || '';
                 document.getElementById('taskGeofence').value = String(task.geofence || 0);
+
+                if (!task.address) {
+                    fetchReverseGeocodedAddress(task.lat, task.lng);
+                }
 
                 if (task.photo) {
                     tempPhotoBase64 = task.photo;
@@ -2441,6 +2722,9 @@
                 document.getElementById('taskLng').value = finalLng;
                 document.getElementById('coordDisplay').textContent = `${Number(finalLat).toFixed(4)}, ${Number(finalLng).toFixed(4)}`;
                 document.getElementById('taskDate').value = getTodayPersianDateStr();
+                document.getElementById('taskAddress').value = '';
+
+                fetchReverseGeocodedAddress(finalLat, finalLng);
             }
 
             modal.classList.remove('hidden');
@@ -2468,6 +2752,7 @@
                 id: existingId || 't_' + Date.now(),
                 listId: currentList.id,
                 title,
+                address: document.getElementById('taskAddress').value.trim(),
                 description: document.getElementById('taskDesc').value.trim(),
                 lat: parseFloat(document.getElementById('taskLat').value) || TEHRAN_CENTER.lat,
                 lng: parseFloat(document.getElementById('taskLng').value) || TEHRAN_CENTER.lng,
@@ -2676,13 +2961,13 @@
             showToast('کار حذف شد.');
         }
 
-        // ================= مکان‌یابی داخل فرم (GPS، جستجوی دوگانه بدون محدودیت file:// و مختصات) =================
+        // ================= مکان‌یابی داخل فرم =================
         function useCurrentLocationForTask() {
             if (!navigator.geolocation) {
                 showToast('مرورگر شما از GPS پشتیبانی نمی‌کند.', 'error');
                 return;
             }
-            showToast('در حال دریافت موقعیت فعلی...', 'info');
+            showToast('در حال دریافت موقعیت فعلی و آدرس...', 'info');
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
                     const lat = pos.coords.latitude;
@@ -2690,8 +2975,9 @@
                     document.getElementById('taskLat').value = lat;
                     document.getElementById('taskLng').value = lng;
                     document.getElementById('coordDisplay').textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                    fetchReverseGeocodedAddress(lat, lng);
                     if (map) map.flyTo([lat, lng], 15, { duration: 0.7 });
-                    showToast('موقعیت فعلی روی فرم ثبت شد.');
+                    showToast('موقعیت فعلی و آدرس آن روی فرم ثبت شد.');
                 },
                 () => showToast('دسترسی به موقعیت فعلی ممکن نشد.', 'error')
             );
@@ -2746,7 +3032,6 @@
                 return;
             }
 
-            // ۱. تشخیص ورود مستقیم مختصات جغرافیایی (مثلاً 35.7575, 51.4100)
             const normalizedCoords = query.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
             const coordMatch = normalizedCoords.match(/^(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)$/);
             if (coordMatch) {
@@ -2754,11 +3039,11 @@
                 const lng = parseFloat(coordMatch[2]);
                 if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
                     selectAddressResult(lat, lng, '');
+                    fetchReverseGeocodedAddress(lat, lng);
                     return;
                 }
             }
 
-            // ۲. تشخیص کد پستی ۱۰ رقمی برای جلوگیری از پین اشتباه
             const normalizedDigits = normalizedCoords.replace(/[-\s]/g, '');
             if (/^\d{10}$/.test(normalizedDigits)) {
                 document.getElementById('taskPostalCode').value = normalizedDigits;
@@ -2772,14 +3057,12 @@
                 showToast('در حال جستجو روی نقشه...', 'info');
                 let results = [];
 
-                // موتور اول: Photon (بدون محدودیت file:// و CORS)
                 try {
                     results = await fetchPhotonResults(cleanedQuery);
                 } catch (e) {
                     results = [];
                 }
 
-                // موتور پشتیبان: Nominatim
                 if (results.length === 0) {
                     try {
                         results = await fetchNominatimResults(cleanedQuery);
@@ -2789,7 +3072,7 @@
                 }
 
                 if (results.length === 0) {
-                    showToast('نتیجه‌ای پیدا نشد؛ نام شهر و خیابان اصلی را ساده‌تر بنویسید (مثلاً: تهران سعادت آباد).', 'error');
+                    showToast('نتیجه‌ای پیدا نشد؛ نام شهر و خیابان اصلی را ساده‌تر بنویسید.', 'error');
                     return;
                 }
 
@@ -2809,14 +3092,14 @@
             document.getElementById('taskLat').value = lat;
             document.getElementById('taskLng').value = lng;
             document.getElementById('coordDisplay').textContent = `${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}`;
-            const descInput = document.getElementById('taskDesc');
+            const addressInput = document.getElementById('taskAddress');
             const rawSearch = document.getElementById('taskAddressSearch').value.trim();
-            if (!descInput.value.trim()) {
-                descInput.value = rawSearch || displayName || '';
+            if (displayName || rawSearch) {
+                addressInput.value = displayName || rawSearch;
             }
             document.getElementById('addressSearchResults').classList.add('hidden');
             if (map) map.flyTo([lat, lng], 15, { duration: 0.7 });
-            showToast('موقعیت انتخاب‌شده روی نقشه تنظیم شد.');
+            showToast('موقعیت انتخاب‌شده و آدرس آن تنظیم شد.');
         }
 
         // ================= پیوست عکس (با فشرده‌سازی خودکار) و ضبط ویس =================
@@ -3490,7 +3773,9 @@
 
         function filterByPersonFromStats(personName) {
             closeStatsModal();
-            const select = document.getElementById('personFilter');
+            currentSortCriteria = 'person';
+            updateDynamicSortDropdown(true);
+            const select = document.getElementById('dynamicSortValueSelect');
             if (select) {
                 const exists = Array.from(select.options).some(o => o.value === personName);
                 if (exists) {
@@ -3995,7 +4280,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
 
         function renderAll() {
             renderHeader();
-            updatePersonFilterOptions();
+            updateDynamicSortDropdown();
             renderTasks();
         }
 
@@ -4077,6 +4362,9 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             closeHeaderMenu,
             toggleThemeMode,
             triggerPwaInstall,
+            openSortCriteriaModal,
+            closeSortCriteriaModal,
+            selectSortCriteria,
             openStatsModal,
             closeStatsModal,
             setStatsScope,
@@ -4119,6 +4407,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             openTaskModal,
             closeTaskModal,
             saveTask,
+            refreshAddressFromCurrentCoords,
             useCurrentLocationForTask,
             searchAddressOnMap,
             selectAddressResult,
@@ -4133,6 +4422,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             fitAllMarkers,
             switchMobileTab,
             focusTaskOnMap,
+            shareTaskDetails,
             toggleTaskComplete,
             openNavModal,
             copyNavCoords,
