@@ -260,7 +260,7 @@
                         <!-- گزینه‌ها با JS پر می‌شوند -->
                     </select>
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-500 flex-wrap">
                     <span id="listTypeBadge" class="inline-flex items-center gap-1"></span>
                     <button id="headerInviteCodeBtn" onclick="copyCurrentListInviteCode()" title="کلیک برای کپی کد دعوت" class="hidden items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-mono font-bold transition cursor-pointer">
                         <i class="fa-regular fa-copy text-[10px]"></i>
@@ -330,7 +330,7 @@
                         </span>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-bold text-slate-800">تیم و دسترسی</div>
-                            <div class="text-[11px] text-slate-500 truncate">لیست‌های مشترک و کد دعوت</div>
+                            <div class="text-[11px] text-slate-500 truncate">لیست‌های مشترک، ویرایش و حذف</div>
                         </div>
                     </button>
 
@@ -370,7 +370,7 @@
     <!-- بدنه اصلی: در دسکتاپ Split View و در موبایل تب نقشه / لیست -->
     <main class="flex-1 flex relative overflow-hidden">
 
-        <!-- پنل لیست کارها (در دسکتاپ سمت راست، در موبایل تمام‌صفحه هنگام انتخاب تب لیست) -->
+        <!-- پنل لیست کارها -->
         <aside id="listPanel" class="w-full lg:w-[420px] xl:w-[450px] bg-slate-50 border-l border-slate-200 flex-col h-full z-20 hidden lg:flex">
             <!-- نوار جستجو و مرتب‌سازی هوشمند -->
             <div class="p-3 bg-white border-b border-slate-200/80 space-y-2.5 shrink-0">
@@ -447,7 +447,7 @@
                 </div>
             </div>
 
-            <!-- دکمه‌های شناور روی نقشه (موقعیت من + راهنمای رنگ پین‌ها) -->
+            <!-- دکمه‌های شناور روی نقشه -->
             <div class="absolute bottom-20 lg:bottom-6 left-3 z-10 flex flex-col gap-2">
                 <button onclick="locateUserOnMap()" title="موقعیت فعلی من" class="w-11 h-11 rounded-2xl bg-white shadow-lg border border-slate-200 text-slate-700 hover:text-blue-600 flex items-center justify-center transition active:scale-95">
                     <i class="fa-solid fa-location-crosshairs text-lg"></i>
@@ -507,7 +507,7 @@
                 <input type="hidden" id="taskLat">
                 <input type="hidden" id="taskLng">
 
-                <!-- مختصات انتخاب‌شده و مکان‌یابی با کد پستی -->
+                <!-- مختصات انتخاب‌شده و مکان‌یابی با آدرس -->
                 <div class="bg-blue-50/80 border border-blue-100 rounded-2xl p-3 space-y-2.5 text-xs">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2 text-blue-800">
@@ -523,12 +523,12 @@
                         </button>
                     </div>
 
-                    <!-- جستجوی دقیق آدرس / خیابان / محله روی نقشه -->
+                    <!-- جستجوی دقیق آدرس / خیابان / محله / مختصات روی نقشه -->
                     <div class="pt-2 border-t border-blue-200/60 space-y-2">
                         <div class="flex items-center gap-1.5">
                             <div class="relative flex-1">
                                 <i class="fa-solid fa-magnifying-glass-location absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-400 text-xs"></i>
-                                <input id="taskAddressSearch" type="text" placeholder="جستجوی نام شهر، محله یا خیابان (مثلاً: تهران میدان ونک)..." class="w-full pr-8 pl-2.5 py-2 bg-white border border-blue-200 rounded-xl text-xs focus:border-blue-500 focus:outline-none">
+                                <input id="taskAddressSearch" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault(); searchAddressOnMap();}" placeholder="جستجوی شهر، محله، خیابان یا مختصات..." class="w-full pr-8 pl-2.5 py-2 bg-white border border-blue-200 rounded-xl text-xs focus:border-blue-500 focus:outline-none">
                             </div>
                             <button type="button" id="lookupAddressBtn" onclick="searchAddressOnMap()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-sm transition active:scale-95 shrink-0">
                                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -715,7 +715,7 @@
         </div>
     </div>
 
-    <!-- ================= مودال تیم، لیست‌های اشتراکی و شبیه‌سازی نقش‌ها ================= -->
+    <!-- ================= مودال تیم، لیست‌های اشتراکی و سطوح دسترسی ================= -->
     <div id="teamModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
@@ -749,19 +749,19 @@
                             </button>
                         </div>
                         <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px]">
-                            <span id="fullUserIdDisplay" class="text-slate-600 truncate">ذخیره محلی فعال است</span>
+                            <span id="fullUserIdDisplay" class="text-slate-600 truncate">در حال اتصال به سرور ابری...</span>
                             <button onclick="copyUserId()" class="text-indigo-600 hover:text-indigo-800 font-bold shrink-0">کپی</button>
                         </div>
 
                         <!-- کادر تنظیمات Firebase -->
                         <div id="cloudConfigBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-2.5 space-y-2">
                             <p class="text-[11px] text-indigo-900 leading-relaxed">
-                                برای همگام‌سازی زنده بین چند گوشی، آبجکت JSON تنظیمات پروژه Firebase خود را اینجا وارد کنید:
+                                سرور پروژه <b>neshankar-8a8a7</b> به‌صورت پیش‌فرض متصل است. در صورت نیاز می‌توانید تنظیمات Firebase جدید را (به صورت JSON یا متن خام کپی‌شده از کنسول) اینجا جای‌گذاری کنید:
                             </p>
-                            <textarea id="cloudConfigInput" rows="3" dir="ltr" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full p-2 bg-white border border-indigo-200 rounded-lg text-[11px] font-mono text-left focus:outline-none"></textarea>
+                            <textarea id="cloudConfigInput" rows="3" dir="ltr" placeholder='const firebaseConfig = { apiKey: "...", projectId: "..." };' class="w-full p-2 bg-white border border-indigo-200 rounded-lg text-[11px] font-mono text-left focus:outline-none"></textarea>
                             <div class="flex gap-2">
                                 <button onclick="saveCloudConfig()" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">اتصال به سرور</button>
-                                <button onclick="clearCloudConfig()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-semibold">قطع اتصال</button>
+                                <button onclick="resetDefaultCloudConfig()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 text-xs font-semibold">سرور پیش‌فرض</button>
                             </div>
                         </div>
                     </div>
@@ -771,7 +771,7 @@
                 <div class="space-y-2">
                     <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-key text-indigo-500"></i>
-                        <span>لیست‌های مشترک شما و کدهای دعوت</span>
+                        <span>لیست‌های مشترک شما (کد دعوت، ویرایش و حذف)</span>
                     </h4>
                     <div id="mySharedListsContainer" class="space-y-2">
                         <!-- با JS پر می‌شود -->
@@ -894,7 +894,7 @@
 
             <!-- بدنه قابل اسکرول آمار -->
             <div class="p-5 overflow-y-auto custom-scroll space-y-5 bg-slate-50/60">
-                <!-- انتخابگر محدوده گزارش (لیست فعلی یا کل کارها) -->
+                <!-- انتخابگر محدوده گزارش -->
                 <div class="flex items-center justify-between gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
                     <button id="statsScopeCurrentBtn" onclick="setStatsScope('current')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-violet-600 text-white shadow-sm transition">
                         لیست فعلی
@@ -904,7 +904,7 @@
                     </button>
                 </div>
 
-                <!-- ردیف ۱: کارت‌های خلاصه KPI (تعدادی و درصدی) -->
+                <!-- ردیف ۱: کارت‌های خلاصه KPI -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
                         <div class="flex items-center justify-between text-slate-500 text-[11px] font-semibold">
@@ -954,7 +954,6 @@
 
                 <!-- ردیف ۲: نمودار دایره‌ای پیشرفت + نمودار دسته‌بندی‌ها -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <!-- نمودار دایره‌ای (Donut Chart) نرخ تکمیل -->
                     <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col justify-between">
                         <div class="flex items-center justify-between mb-3">
                             <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -997,7 +996,6 @@
                         </div>
                     </div>
 
-                    <!-- نمودار میله‌ای دسته‌بندی‌ها -->
                     <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
                         <div class="flex items-center justify-between mb-3">
                             <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -1006,13 +1004,11 @@
                             </h4>
                             <span class="text-[10px] text-slate-400">تعداد و درصد سهم</span>
                         </div>
-                        <div id="statsCategoryChart" class="space-y-2.5">
-                            <!-- با JS پر می‌شود -->
-                        </div>
+                        <div id="statsCategoryChart" class="space-y-2.5"></div>
                     </div>
                 </div>
 
-                <!-- ردیف ۳: گزارش کارهای متعدد اشخاص (نموداری، تعدادی و درصدی) -->
+                <!-- ردیف ۳: گزارش کارهای متعدد اشخاص -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -1026,20 +1022,16 @@
                             ۰ شخص با کارهای متعدد
                         </span>
                     </div>
-                    <div id="statsPeopleChart" class="space-y-2.5">
-                        <!-- با JS پر می‌شود -->
-                    </div>
+                    <div id="statsPeopleChart" class="space-y-2.5"></div>
                 </div>
 
-                <!-- ردیف ۴: گزارش تکمیلی و هوشمند (مسافت، یادآور مکانی، تکرار و پیوست‌ها) -->
+                <!-- ردیف ۴: گزارش تکمیلی و هوشمند -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
                     <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
                         <span>شاخص‌های تکمیلی و هوشمند نقشه</span>
                     </h4>
-                    <div id="statsExtraInsights" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <!-- با JS پر می‌شود -->
-                    </div>
+                    <div id="statsExtraInsights" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
                 </div>
             </div>
         </div>
@@ -1078,7 +1070,7 @@
                         </button>
                     </div>
                     <p class="text-[11px] text-emerald-800 leading-relaxed">
-                        تمام کارها، محل اقامت و لیست‌های شما به نام این حساب ذخیره می‌شود و هر زمان با همین نام کاربری وارد شوید، اطلاعاتتان خودکار بارگذاری می‌گردد.
+                        تمام کارها، محل اقامت و لیست‌های شما به نام این حساب ذخیره و با سرور همگام می‌شود؛ هر زمان روی هر گوشی با همین نام کاربری وارد شوید، اطلاعاتتان بارگذاری می‌گردد.
                     </p>
                 </div>
 
@@ -1089,7 +1081,7 @@
                             <i class="fa-solid fa-right-to-bracket text-blue-600"></i>
                             <span>ورود یا ساخت حساب کاربری</span>
                         </h4>
-                        <p class="text-[11px] text-slate-500 mt-0.5">با نام کاربری خود وارد شوید تا اطلاعات قبلی‌تان بارگذاری شود.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">با نام کاربری خود وارد شوید تا اطلاعات قبلی‌تان از سرور و حافظه بارگذاری شود.</p>
                     </div>
 
                     <div class="space-y-2">
@@ -1114,7 +1106,7 @@
                     </div>
                 </div>
 
-                <!-- بخش پشتیبان‌گیری و بازیابی اطلاعات (Backup & Restore) -->
+                <!-- بخش پشتیبان‌گیری و بازیابی اطلاعات -->
                 <div class="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -1153,15 +1145,39 @@
         </div>
     </div>
 
-    <!-- ================= مودال تأیید حذف (جایگزین confirm) ================= -->
+    <!-- ================= مودال ویرایش نام لیست مشترک ================= -->
+    <div id="editListModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-pen text-indigo-600"></i>
+                    <span>ویرایش نام لیست مشترک</span>
+                </h3>
+                <button onclick="closeEditListModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <input type="hidden" id="editListIdInput">
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">نام جدید لیست</label>
+                <input id="editListNameInput" type="text" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+            </div>
+            <div class="flex gap-2">
+                <button onclick="saveEditedSharedList()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">ذخیره تغییرات</button>
+                <button onclick="closeEditListModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">انصراف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= مودال تأیید حذف (کار یا لیست مشترک) ================= -->
     <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-5 text-center space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto text-xl">
                 <i class="fa-solid fa-trash-can"></i>
             </div>
             <div>
-                <h3 class="font-bold text-base text-slate-800">حذف این کار؟</h3>
-                <p class="text-xs text-slate-500 mt-1">این عملیات قابل بازگشت نیست.</p>
+                <h3 id="confirmModalTitle" class="font-bold text-base text-slate-800">حذف این کار؟</h3>
+                <p id="confirmModalDesc" class="text-xs text-slate-500 mt-1">این عملیات قابل بازگشت نیست.</p>
             </div>
             <div class="flex gap-2">
                 <button onclick="confirmDeleteAction()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition">بله، حذف شود</button>
@@ -1181,13 +1197,24 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // ================= پیکربندی همگام‌سازی زنده ابری، حساب کاربری و ذخیره‌سازی محلی =================
+        // ================= پیکربندی پیش‌فرض پروژه Firebase شما (neshankar-8a8a7) =================
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyD0A8_uCwAwMtZPBe4RLhpbso2YUY6zo5I",
+            authDomain: "neshankar-8a8a7.firebaseapp.com",
+            databaseURL: "https://neshankar-8a8a7-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "neshankar-8a8a7",
+            storageBucket: "neshankar-8a8a7.firebasestorage.app",
+            messagingSenderId: "232173362723",
+            appId: "1:232173362723:web:51f4f68a8895fe4f9e1b96",
+            measurementId: "G-CD6DE25R3Y"
+        };
+
         const LOCAL_STORAGE_KEY = 'neshankar_local_state_v1';
         const ACCOUNTS_KEY = 'neshankar_accounts_v1';
         const ACTIVE_USER_KEY = 'neshankar_active_user_v1';
         const CLOUD_CONFIG_KEY = 'neshankar_firebase_config';
         const THEME_KEY = 'neshankar_theme_v1';
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'neshankar-app';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'neshankar-8a8a7';
 
         function safeGetStorage(key) {
             try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -1201,15 +1228,38 @@
             try { localStorage.removeItem(key); } catch (e) {}
         }
 
+        function parseFlexibleFirebaseConfig(rawInput) {
+            if (!rawInput || typeof rawInput !== 'string') return null;
+            const trimmed = rawInput.trim();
+            try {
+                const direct = JSON.parse(trimmed);
+                if (direct && direct.apiKey && direct.projectId) return direct;
+            } catch (e) {}
+
+            const braceMatch = trimmed.match(/\{[\s\S]*\}/);
+            if (!braceMatch) return null;
+            let objStr = braceMatch[0];
+            objStr = objStr.replace(/\/\/.*$/gm, '');
+            objStr = objStr.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+            objStr = objStr.replace(/,\s*}/g, '}');
+            try {
+                const parsed = JSON.parse(objStr);
+                if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+            } catch (e) {}
+            return null;
+        }
+
         function getStoredFirebaseConfig() {
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                try { return JSON.parse(__firebase_config); } catch (e) {}
-            }
             const saved = safeGetStorage(CLOUD_CONFIG_KEY);
             if (saved) {
-                try { return JSON.parse(saved); } catch (e) {}
+                const parsed = parseFlexibleFirebaseConfig(saved);
+                if (parsed) return parsed;
             }
-            return null;
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                const parsed = parseFlexibleFirebaseConfig(__firebase_config);
+                if (parsed) return parsed;
+            }
+            return DEFAULT_FIREBASE_CONFIG;
         }
 
         let firebaseConfig = getStoredFirebaseConfig();
@@ -1349,9 +1399,30 @@
         let mediaRecorder = null;
         let audioChunks = [];
         let pendingDeleteTaskId = null;
+        let pendingDeleteListId = null;
         let selectedTaskId = null;
         let taskMarkersMap = {};
         let statsScope = 'current';
+        let alertedGeofenceTaskIds = new Set();
+
+        // ================= توابع بررسی مالکیت و دسترسی لیست‌های مشترک =================
+        function isListOwner(list) {
+            if (!list || list.type !== 'shared') return true;
+            if (!list.createdBy && !list.createdByUsername) return true;
+            if (currentUser && list.createdBy === currentUser.uid) return true;
+            if (appState.currentUsername && list.createdByUsername === appState.currentUsername) return true;
+            return false;
+        }
+
+        function canDeleteSharedTask(task) {
+            if (!task) return false;
+            const list = appState.allPublicLists.find(l => l.id === task.listId);
+            if (isListOwner(list)) return true;
+            if (!task.createdBy && !task.createdByUsername) return canAddOrEdit();
+            if (currentUser && task.createdBy === currentUser.uid) return true;
+            if (appState.currentUsername && task.createdByUsername === appState.currentUsername) return true;
+            return false;
+        }
 
         // ================= توابع کمکی =================
         function toPersianDigits(num) {
@@ -1378,6 +1449,44 @@
                     Math.sin(dLon / 2) *
                     Math.sin(dLon / 2);
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function getTodayPersianDateStr() {
+            try {
+                const raw = new Date().toLocaleDateString('fa-IR-u-nu-latn', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                });
+                if (/^\d{4}\/\d{2}\/\d{2}$/.test(raw)) return raw;
+            } catch (e) {}
+            return '1405/09/25';
+        }
+
+        function getNextRecurringDate(dateStr, repeatType) {
+            const clean = (dateStr || getTodayPersianDateStr()).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+            const parts = clean.split('/').map(n => parseInt(n, 10));
+            if (parts.length !== 3 || parts.some(isNaN)) return getTodayPersianDateStr();
+
+            let [y, m, d] = parts;
+            if (repeatType === 'روزانه') {
+                d += 1;
+            } else if (repeatType === 'هفتگی') {
+                d += 7;
+            } else if (repeatType === 'ماهانه') {
+                m += 1;
+            }
+
+            const maxDays = m <= 6 ? 31 : (m <= 11 ? 30 : 29);
+            if (d > maxDays) {
+                d -= maxDays;
+                m += 1;
+            }
+            if (m > 12) {
+                m -= 12;
+                y += 1;
+            }
+            return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
         }
 
         function getStorageKeyForUser(username) {
@@ -1527,7 +1636,7 @@
             }
         }
 
-        // ================= اتصال و همگام‌سازی زنده ابری =================
+        // ================= اتصال و همگام‌سازی زنده ابری (Firebase) =================
         async function initCloudSync() {
             firebaseConfig = getStoredFirebaseConfig();
             if (!firebaseConfig) {
@@ -1556,7 +1665,7 @@
 
                 cloudConnected = true;
                 updateSyncBadge(true, 'همگام‌سازی زنده');
-                document.getElementById('fullUserIdDisplay').textContent = `متصل به سرور ابری • شناسه شما: ${currentUser.uid}`;
+                document.getElementById('fullUserIdDisplay').textContent = `متصل به سرور (${firebaseConfig.projectId}) • شناسه: ${currentUser.uid.slice(0, 8)}...`;
 
                 await setDoc(
                     doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', defaultSharedList.id),
@@ -1588,8 +1697,11 @@
                     (snap) => {
                         const fetched = [];
                         snap.forEach(d => fetched.push({ ...d.data(), id: d.id }));
-                        appState.personalTasks = fetched;
-                        renderAll();
+                        if (fetched.length > 0 || appState.personalTasks.length === 0) {
+                            appState.personalTasks = fetched;
+                            saveLocalState(false);
+                            renderAll();
+                        }
                     },
                     (err) => console.error('Personal tasks sync error:', err)
                 );
@@ -1600,8 +1712,17 @@
                     (snap) => {
                         const fetched = [];
                         snap.forEach(d => fetched.push({ ...d.data(), id: d.id }));
-                        if (fetched.length > 0) appState.allPublicLists = fetched;
-                        renderAll();
+                        if (fetched.length > 0) {
+                            appState.allPublicLists = fetched;
+                            if (!getVisibleLists().some(l => l.id === appState.activeListId)) {
+                                appState.activeListId = 'personal';
+                            }
+                            saveLocalState(false);
+                            renderAll();
+                            if (!document.getElementById('teamModal').classList.contains('hidden')) {
+                                renderMySharedListsInModal();
+                            }
+                        }
                     },
                     (err) => console.error('Shared lists sync error:', err)
                 );
@@ -1613,13 +1734,14 @@
                         const fetched = [];
                         snap.forEach(d => fetched.push({ ...d.data(), id: d.id }));
                         appState.sharedTasks = fetched;
+                        saveLocalState(false);
                         renderAll();
                     },
                     (err) => console.error('Shared tasks sync error:', err)
                 );
             } catch (err) {
                 console.error('Cloud init error:', err);
-                updateSyncBadge(false, 'خطای اتصال');
+                updateSyncBadge(false, 'حالت آفلاین');
             }
         }
 
@@ -1652,7 +1774,7 @@
                 await setDoc(targetDoc, task);
             } catch (err) {
                 console.error('Save task error:', err);
-                showToast('خطا در ذخیره ابری کار؛ حجم عکس یا ویس را بررسی کنید.', 'error');
+                showToast('کار در حافظه محلی ذخیره شد (خطا در همگام‌سازی ابری).', 'error');
             }
         }
 
@@ -1668,6 +1790,7 @@
                 await deleteDoc(targetDoc);
             } catch (err) {
                 console.error('Delete task error:', err);
+                showToast('اجازه حذف این کار در سرور برای حساب شما مجاز نیست.', 'error');
             }
         }
 
@@ -1692,7 +1815,7 @@
             return role === 'admin' || role === 'collaborator' || role === 'executor';
         }
 
-        // ================= راه‌اندازی نقشه Leaflet =================
+        // ================= راه‌اندازی نقشه Leaflet و ردیابی Geofencing =================
         function initMap() {
             const initialLat = appState.residence ? appState.residence.lat : TEHRAN_CENTER.lat;
             const initialLng = appState.residence ? appState.residence.lng : TEHRAN_CENTER.lng;
@@ -1721,6 +1844,45 @@
                 }
                 openTaskModal(null, e.latlng.lat, e.latlng.lng);
             });
+
+            startGeofenceWatcher();
+        }
+
+        function startGeofenceWatcher() {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.watchPosition(
+                (pos) => {
+                    userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    const activeTasks = getAllActiveTasks().filter(t => !t.completed && Number(t.geofence) > 0);
+                    activeTasks.forEach(task => {
+                        const distMeters = haversineDistanceKm(userLocation.lat, userLocation.lng, task.lat, task.lng) * 1000;
+                        if (distMeters <= Number(task.geofence) && !alertedGeofenceTaskIds.has(task.id)) {
+                            alertedGeofenceTaskIds.add(task.id);
+                            playGeofenceBeep();
+                            showToast(`📍 یادآور مکانی: به محدوده «${task.title}» (${toPersianDigits(Math.round(distMeters))} متری) رسیدید!`, 'info');
+                        }
+                    });
+                },
+                () => {},
+                { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 }
+            );
+        }
+
+        function playGeofenceBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.25);
+            } catch (e) {}
         }
 
         // ================= مدیریت محل اقامت / مبدأ حرکت =================
@@ -1883,7 +2045,9 @@
                 inviteBtn.classList.add('inline-flex');
                 inviteText.textContent = currentList.inviteCode || currentList.id;
                 roleBadge.classList.remove('hidden');
-                roleBadge.textContent = ROLE_LABELS[getEffectiveRole()];
+                roleBadge.textContent = isListOwner(currentList)
+                    ? `${ROLE_LABELS[getEffectiveRole()]} (سازنده)`
+                    : ROLE_LABELS[getEffectiveRole()];
             } else {
                 typeBadge.innerHTML = '<i class="fa-solid fa-lock text-slate-400"></i> شخصی';
                 inviteBtn.classList.add('hidden');
@@ -2035,11 +2199,14 @@
                 return;
             }
 
+            const isCurrentShared = getCurrentList().type === 'shared';
+
             container.innerHTML = filtered.map(task => {
                 const isSelected = selectedTaskId === task.id;
                 const distKm = appState.residence
                     ? haversineDistanceKm(appState.residence.lat, appState.residence.lng, task.lat, task.lng).toFixed(1)
                     : null;
+                const canDeleteThisTask = isCurrentShared ? canDeleteSharedTask(task) : true;
 
                 return `
                     <div onclick="focusTaskOnMap('${task.id}')" class="bg-white rounded-2xl p-3.5 border ${isSelected ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200/80 hover:border-blue-300'} shadow-xs transition cursor-pointer space-y-2.5">
@@ -2084,6 +2251,8 @@
                                     <button onclick="event.stopPropagation(); openTaskModal('${task.id}')" title="ویرایش" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 flex items-center justify-center transition">
                                         <i class="fa-solid fa-pen text-xs"></i>
                                     </button>
+                                ` : ''}
+                                ${canDeleteThisTask ? `
                                     <button onclick="event.stopPropagation(); requestDeleteTask('${task.id}')" title="حذف" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center transition">
                                         <i class="fa-solid fa-trash text-xs"></i>
                                     </button>
@@ -2241,7 +2410,7 @@
                 document.getElementById('coordDisplay').textContent = `${Number(task.lat).toFixed(4)}, ${Number(task.lng).toFixed(4)}`;
                 document.getElementById('taskTitle').value = task.title || '';
                 document.getElementById('taskDesc').value = task.description || '';
-                document.getElementById('taskDate').value = task.date || '1405/09/25';
+                document.getElementById('taskDate').value = task.date || getTodayPersianDateStr();
                 document.getElementById('taskTime').value = task.time || '10:00';
                 document.getElementById('taskCategory').value = task.category || 'عمومی';
                 document.getElementById('taskRepeat').value = task.repeat || 'بدون تکرار';
@@ -2271,7 +2440,7 @@
                 document.getElementById('taskLat').value = finalLat;
                 document.getElementById('taskLng').value = finalLng;
                 document.getElementById('coordDisplay').textContent = `${Number(finalLat).toFixed(4)}, ${Number(finalLng).toFixed(4)}`;
-                document.getElementById('taskDate').value = '1405/09/25';
+                document.getElementById('taskDate').value = getTodayPersianDateStr();
             }
 
             modal.classList.remove('hidden');
@@ -2313,6 +2482,8 @@
                 completed: existingTask ? existingTask.completed : false,
                 completedBy: existingTask ? existingTask.completedBy : null,
                 completedAt: existingTask ? existingTask.completedAt : null,
+                createdBy: existingTask ? (existingTask.createdBy || null) : (currentUser ? currentUser.uid : null),
+                createdByUsername: existingTask ? (existingTask.createdByUsername || null) : (appState.currentUsername || null),
                 photo: tempPhotoBase64,
                 voice: tempVoiceBase64
             };
@@ -2339,14 +2510,33 @@
             }
 
             const currentList = getCurrentList();
-            const pool = currentList.type === 'shared' ? appState.sharedTasks : appState.personalTasks;
+            const isShared = currentList.type === 'shared';
+            const pool = isShared ? appState.sharedTasks : appState.personalTasks;
             const task = pool.find(t => t.id === taskId);
             if (!task) return;
 
             task.completed = !task.completed;
+            let nextRecurringTask = null;
+
             if (task.completed) {
                 task.completedBy = getActorDisplayName();
                 task.completedAt = new Date().toLocaleString('fa-IR');
+
+                if (task.repeat && task.repeat !== 'بدون تکرار' && !task.recurrenceSpawned) {
+                    task.recurrenceSpawned = true;
+                    nextRecurringTask = {
+                        ...task,
+                        id: 't_' + (Date.now() + 1),
+                        date: getNextRecurringDate(task.date, task.repeat),
+                        completed: false,
+                        completedBy: null,
+                        completedAt: null,
+                        recurrenceSpawned: false,
+                        createdBy: currentUser ? currentUser.uid : (task.createdBy || null),
+                        createdByUsername: appState.currentUsername || (task.createdByUsername || null)
+                    };
+                    pool.unshift(nextRecurringTask);
+                }
             } else {
                 task.completedBy = null;
                 task.completedAt = null;
@@ -2354,25 +2544,119 @@
 
             saveLocalState();
             await persistTaskToCloud(task);
+            if (nextRecurringTask) {
+                await persistTaskToCloud(nextRecurringTask);
+            }
             renderAll();
-            showToast(task.completed ? 'کار به عنوان انجام‌شده ثبت شد.' : 'کار به لیست در انتظار برگشت.');
+            showToast(
+                nextRecurringTask
+                    ? `کار انجام شد و نوبت بعدی (${toPersianDigits(nextRecurringTask.date)}) خودکار ثبت شد.`
+                    : (task.completed ? 'کار به عنوان انجام‌شده ثبت شد.' : 'کار به لیست در انتظار برگشت.')
+            );
         }
 
         function requestDeleteTask(taskId) {
+            const currentList = getCurrentList();
+            const pool = currentList.type === 'shared' ? appState.sharedTasks : appState.personalTasks;
+            const task = pool.find(t => t.id === taskId);
+            if (currentList.type === 'shared' && !canDeleteSharedTask(task)) {
+                showToast('فقط سازنده این کار یا ادمین لیست می‌تواند آن را حذف کند.', 'error');
+                return;
+            }
+
             pendingDeleteTaskId = taskId;
+            pendingDeleteListId = null;
+            document.getElementById('confirmModalTitle').textContent = 'حذف این کار؟';
+            document.getElementById('confirmModalDesc').textContent = 'این عملیات قابل بازگشت نیست.';
             const modal = document.getElementById('confirmModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
+        function requestDeleteSharedList(listId) {
+            const list = appState.allPublicLists.find(l => l.id === listId);
+            if (!list) return;
+            if (!isListOwner(list)) {
+                showToast('فقط سازنده این لیست مشترک اجازه حذف آن را دارد.', 'error');
+                return;
+            }
+            pendingDeleteListId = listId;
+            pendingDeleteTaskId = null;
+            document.getElementById('confirmModalTitle').textContent = `حذف لیست «${list.name}»؟`;
+            document.getElementById('confirmModalDesc').textContent = 'این لیست مشترک و تمام کارهای داخل آن حذف خواهد شد.';
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function leaveSharedList(listId) {
+            const list = appState.allPublicLists.find(l => l.id === listId);
+            if (!list) return;
+            appState.joinedListIds = appState.joinedListIds.filter(id => id !== listId);
+            if (appState.activeListId === listId) {
+                appState.activeListId = 'personal';
+            }
+            saveLocalState();
+            syncUserProfile();
+            renderAll();
+            renderMySharedListsInModal();
+            fitAllMarkers();
+            showToast(`از لیست مشترک «${list.name}» خارج شدید.`);
+        }
+
         function closeConfirmModal() {
             pendingDeleteTaskId = null;
+            pendingDeleteListId = null;
             const modal = document.getElementById('confirmModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
         async function confirmDeleteAction() {
+            if (pendingDeleteListId) {
+                const listIdToRemove = pendingDeleteListId;
+                const listObj = appState.allPublicLists.find(l => l.id === listIdToRemove);
+                if (listObj && !isListOwner(listObj)) {
+                    closeConfirmModal();
+                    showToast('فقط سازنده این لیست مشترک اجازه حذف آن را دارد.', 'error');
+                    return;
+                }
+
+                const tasksInList = appState.sharedTasks.filter(t => t.listId === listIdToRemove);
+
+                appState.joinedListIds = appState.joinedListIds.filter(id => id !== listIdToRemove);
+                appState.allPublicLists = appState.allPublicLists.filter(l => l.id !== listIdToRemove);
+                appState.sharedTasks = appState.sharedTasks.filter(t => t.listId !== listIdToRemove);
+
+                if (appState.activeListId === listIdToRemove) {
+                    appState.activeListId = 'personal';
+                }
+
+                saveLocalState();
+                await syncUserProfile();
+
+                if (db && currentUser) {
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', listIdToRemove));
+                        for (const t of tasksInList) {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_tasks', t.id));
+                        }
+                    } catch (e) {
+                        console.error('Delete shared list cloud error:', e);
+                        showToast('خطای دسترسی در سرور هنگام حذف لیست.', 'error');
+                    }
+                }
+
+                closeConfirmModal();
+                renderAll();
+                if (!document.getElementById('teamModal').classList.contains('hidden')) {
+                    renderMySharedListsInModal();
+                }
+                fitAllMarkers();
+                showToast('لیست مشترک حذف شد.');
+                return;
+            }
+
             if (!pendingDeleteTaskId) return;
             const currentList = getCurrentList();
             const isShared = currentList.type === 'shared';
@@ -2392,7 +2676,7 @@
             showToast('کار حذف شد.');
         }
 
-        // ================= مکان‌یابی داخل فرم (GPS و جستجوی آدرس) =================
+        // ================= مکان‌یابی داخل فرم (GPS، جستجوی دوگانه بدون محدودیت file:// و مختصات) =================
         function useCurrentLocationForTask() {
             if (!navigator.geolocation) {
                 showToast('مرورگر شما از GPS پشتیبانی نمی‌کند.', 'error');
@@ -2413,6 +2697,42 @@
             );
         }
 
+        function cleanPersianAddressForSearch(raw) {
+            return raw
+                .replace(/[،,؛;]/g, ' ')
+                .replace(/(پلاک|واحد|طبقه|زنگ|کد\s*پستی)\s*[:\-]?\s*[\d۰-۹a-zA-Z]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        async function fetchPhotonResults(query) {
+            const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6&lat=32.4279&lon=53.6880`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Photon error');
+            const data = await res.json();
+            if (!data || !Array.isArray(data.features)) return [];
+
+            return data.features.map(f => {
+                const coords = f.geometry && f.geometry.coordinates ? f.geometry.coordinates : [0, 0];
+                const p = f.properties || {};
+                const parts = [p.name, p.street, p.district, p.locality, p.city, p.state, p.country]
+                    .filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+                return {
+                    lat: coords[1],
+                    lon: coords[0],
+                    display_name: parts.join('، ') || query
+                };
+            });
+        }
+
+        async function fetchNominatimResults(query) {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=ir&accept-language=fa&q=${encodeURIComponent(query)}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Nominatim error');
+            const data = await res.json();
+            return Array.isArray(data) ? data : [];
+        }
+
         async function searchAddressOnMap() {
             const query = document.getElementById('taskAddressSearch').value.trim();
             const resultsBox = document.getElementById('addressSearchResults');
@@ -2422,30 +2742,58 @@
             postalNotice.classList.add('hidden');
 
             if (!query) {
-                showToast('نام شهر، محله یا خیابان را وارد کنید.', 'error');
+                showToast('نام شهر، محله، خیابان یا مختصات را وارد کنید.', 'error');
                 return;
             }
 
-            // تشخیص کد پستی ۱۰ رقمی برای جلوگیری از پین اشتباه
-            const normalizedDigits = query.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[-\s]/g, '');
+            // ۱. تشخیص ورود مستقیم مختصات جغرافیایی (مثلاً 35.7575, 51.4100)
+            const normalizedCoords = query.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+            const coordMatch = normalizedCoords.match(/^(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)$/);
+            if (coordMatch) {
+                const lat = parseFloat(coordMatch[1]);
+                const lng = parseFloat(coordMatch[2]);
+                if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+                    selectAddressResult(lat, lng, '');
+                    return;
+                }
+            }
+
+            // ۲. تشخیص کد پستی ۱۰ رقمی برای جلوگیری از پین اشتباه
+            const normalizedDigits = normalizedCoords.replace(/[-\s]/g, '');
             if (/^\d{10}$/.test(normalizedDigits)) {
                 document.getElementById('taskPostalCode').value = normalizedDigits;
                 postalNotice.classList.remove('hidden');
                 return;
             }
 
+            const cleanedQuery = cleanPersianAddressForSearch(query) || query;
+
             try {
                 showToast('در حال جستجو روی نقشه...', 'info');
-                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=ir&accept-language=fa&q=${encodeURIComponent(query)}`;
-                const res = await fetch(url);
-                const data = await res.json();
+                let results = [];
 
-                if (!Array.isArray(data) || data.length === 0) {
-                    showToast('نتیجه‌ای پیدا نشد؛ نام محله یا خیابان را ساده‌تر بنویسید.', 'error');
+                // موتور اول: Photon (بدون محدودیت file:// و CORS)
+                try {
+                    results = await fetchPhotonResults(cleanedQuery);
+                } catch (e) {
+                    results = [];
+                }
+
+                // موتور پشتیبان: Nominatim
+                if (results.length === 0) {
+                    try {
+                        results = await fetchNominatimResults(cleanedQuery);
+                    } catch (e2) {
+                        results = [];
+                    }
+                }
+
+                if (results.length === 0) {
+                    showToast('نتیجه‌ای پیدا نشد؛ نام شهر و خیابان اصلی را ساده‌تر بنویسید (مثلاً: تهران سعادت آباد).', 'error');
                     return;
                 }
 
-                resultsBox.innerHTML = data.map(item => `
+                resultsBox.innerHTML = results.map(item => `
                     <button type="button" onclick="selectAddressResult(${item.lat}, ${item.lon}, '${escapeHtml(item.display_name).replace(/'/g, "\\'")}')" class="w-full text-right p-2.5 hover:bg-blue-50 text-[11px] text-slate-700 transition flex items-start gap-2">
                         <i class="fa-solid fa-location-dot text-blue-600 mt-0.5 shrink-0"></i>
                         <span class="line-clamp-2">${escapeHtml(item.display_name)}</span>
@@ -2453,7 +2801,7 @@
                 `).join('');
                 resultsBox.classList.remove('hidden');
             } catch (err) {
-                showToast('خطا در ارتباط با سرویس جستجوی آدرس.', 'error');
+                showToast('لطفاً اتصال اینترنت را بررسی کنید یا نقطه را مستقیم روی نقشه بزنید.', 'error');
             }
         }
 
@@ -2462,21 +2810,45 @@
             document.getElementById('taskLng').value = lng;
             document.getElementById('coordDisplay').textContent = `${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}`;
             const descInput = document.getElementById('taskDesc');
-            if (!descInput.value.trim()) descInput.value = displayName;
+            const rawSearch = document.getElementById('taskAddressSearch').value.trim();
+            if (!descInput.value.trim()) {
+                descInput.value = rawSearch || displayName || '';
+            }
             document.getElementById('addressSearchResults').classList.add('hidden');
             if (map) map.flyTo([lat, lng], 15, { duration: 0.7 });
             showToast('موقعیت انتخاب‌شده روی نقشه تنظیم شد.');
         }
 
-        // ================= پیوست عکس و ضبط ویس =================
+        // ================= پیوست عکس (با فشرده‌سازی خودکار) و ضبط ویس =================
         function handlePhotoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = (e) => {
-                tempPhotoBase64 = e.target.result;
-                document.getElementById('photoPreviewImg').src = tempPhotoBase64;
-                document.getElementById('photoPreviewContainer').classList.remove('hidden');
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIDE = 900;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > MAX_SIDE || h > MAX_SIDE) {
+                        if (w > h) {
+                            h = Math.round((h * MAX_SIDE) / w);
+                            w = MAX_SIDE;
+                        } else {
+                            w = Math.round((w * MAX_SIDE) / h);
+                            h = MAX_SIDE;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    tempPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('photoPreviewImg').src = tempPhotoBase64;
+                    document.getElementById('photoPreviewContainer').classList.remove('hidden');
+                };
+                img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
@@ -2548,7 +2920,6 @@
             document.getElementById('navTaskTitle').textContent = task.title;
             document.getElementById('navCoordsText').textContent = `${lat}, ${lng}`;
 
-            // لینک استاندارد نشان با پین و مقصد دقیق (موبایل: دیپ‌لینک nshn.ir | دسکتاپ: مسیر مستقیم وب نشان)
             document.getElementById('navNeshan').href = isMobile
                 ? `https://nshn.ir/?lat=${lat}&lng=${lng}`
                 : `https://neshan.org/maps/routing/car/destination/${lat},${lng}#c${lat}-${lng}-16z-0p`;
@@ -2580,8 +2951,8 @@
             const roleSec = document.getElementById('roleSimulatorSection');
 
             document.getElementById('userDisplayNameInput').value = appState.displayName || '';
-            if (currentUser) {
-                document.getElementById('fullUserIdDisplay').textContent = `متصل به سرور ابری • شناسه شما: ${currentUser.uid}`;
+            if (currentUser && firebaseConfig) {
+                document.getElementById('fullUserIdDisplay').textContent = `متصل به سرور (${firebaseConfig.projectId}) • شناسه: ${currentUser.uid.slice(0, 8)}...`;
             }
 
             renderMySharedListsInModal();
@@ -2611,19 +2982,145 @@
             container.innerHTML = joinedShared.map(l => {
                 const code = l.inviteCode || l.id;
                 const isActive = appState.activeListId === l.id;
+                const owner = isListOwner(l);
                 return `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isActive ? 'border-indigo-500 bg-indigo-50/60' : 'border-slate-200 bg-white'}">
-                        <div class="min-w-0">
-                            <div class="font-bold text-xs text-slate-800 truncate">${escapeHtml(l.name)}</div>
-                            <div class="text-[11px] font-mono text-indigo-700 font-bold" dir="ltr">${escapeHtml(code)}</div>
+                    <div class="p-2.5 rounded-xl border ${isActive ? 'border-indigo-500 bg-indigo-50/60' : 'border-slate-200 bg-white'} space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-xs text-slate-800 truncate">${escapeHtml(l.name)}</span>
+                                    ${owner
+                                        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9px] font-bold shrink-0">سازنده</span>'
+                                        : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-bold shrink-0">عضو</span>'}
+                                </div>
+                                <div class="text-[11px] font-mono text-indigo-700 font-bold" dir="ltr">${escapeHtml(code)}</div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${owner ? `
+                                    <button onclick="openEditListModal('${l.id}')" title="ویرایش نام لیست" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-pen text-[11px]"></i>
+                                    </button>
+                                    <button onclick="requestDeleteSharedList('${l.id}')" title="حذف کامل لیست مشترک" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-trash text-[11px]"></i>
+                                    </button>
+                                ` : `
+                                    <button onclick="leaveSharedList('${l.id}')" title="خروج از این لیست" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                                    </button>
+                                `}
+                                <button onclick="switchListFromModal('${l.id}')" class="px-2.5 py-1 rounded-lg ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-[11px] font-bold transition">${isActive ? 'فعال' : 'باز کردن'}</button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button onclick="copySpecificInviteCode('${escapeHtml(code)}')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[11px] font-bold transition">کپی کد</button>
-                            <button onclick="switchListFromModal('${l.id}')" class="px-2.5 py-1 rounded-lg ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-[11px] font-bold transition">${isActive ? 'فعال' : 'باز کردن'}</button>
+                        <div class="flex items-center gap-1.5 pt-1.5 border-t border-slate-100">
+                            <button onclick="copySpecificInviteCode('${escapeHtml(code)}')" class="flex-1 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[11px] font-bold transition">
+                                <i class="fa-regular fa-copy ml-1"></i>کپی کد دعوت
+                            </button>
+                            <button onclick="copyShareListLink('${l.id}')" class="flex-1 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition">
+                                <i class="fa-solid fa-share-nodes ml-1"></i>کپی لینک مستقیم
+                            </button>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        function openEditListModal(listId) {
+            const list = appState.allPublicLists.find(l => l.id === listId);
+            if (!list) return;
+            if (!isListOwner(list)) {
+                showToast('فقط سازنده این لیست اجازه تغییر نام آن را دارد.', 'error');
+                return;
+            }
+            document.getElementById('editListIdInput').value = list.id;
+            document.getElementById('editListNameInput').value = list.name;
+            const modal = document.getElementById('editListModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditListModal() {
+            const modal = document.getElementById('editListModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveEditedSharedList() {
+            const listId = document.getElementById('editListIdInput').value;
+            const newName = document.getElementById('editListNameInput').value.trim();
+            if (!newName) {
+                showToast('لطفاً نام جدید لیست را وارد کنید.', 'error');
+                return;
+            }
+            const list = appState.allPublicLists.find(l => l.id === listId);
+            if (!list || !isListOwner(list)) return;
+
+            list.name = newName;
+            saveLocalState();
+
+            if (db && currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_lists', listId), list, { merge: true });
+                } catch (e) {
+                    console.error('Update shared list error:', e);
+                    showToast('خطای دسترسی در سرور هنگام تغییر نام لیست.', 'error');
+                }
+            }
+
+            closeEditListModal();
+            renderAll();
+            renderMySharedListsInModal();
+            showToast(`نام لیست به «${newName}» تغییر یافت.`);
+        }
+
+        function copyShareListLink(listId) {
+            const list = appState.allPublicLists.find(l => l.id === listId);
+            if (!list) return;
+            const tasks = appState.sharedTasks
+                .filter(t => t.listId === listId)
+                .map(({ photo, voice, ...rest }) => rest);
+
+            const payload = { list, tasks };
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            const baseUrl = window.location.href.split('#')[0];
+            const shareUrl = `${baseUrl}#share=${encoded}`;
+            copyTextFallback(shareUrl, `لینک مستقیم لیست «${list.name}» کپی شد؛ برای همکاران ارسال کنید.`);
+        }
+
+        function checkIncomingShareLink() {
+            try {
+                const hash = window.location.hash || '';
+                if (!hash.startsWith('#share=')) return;
+                const encoded = hash.slice('#share='.length);
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+                if (!decoded || !decoded.list || !decoded.list.id) return;
+
+                const incomingList = decoded.list;
+                const existingIdx = appState.allPublicLists.findIndex(l => l.id === incomingList.id);
+                if (existingIdx >= 0) {
+                    appState.allPublicLists[existingIdx] = incomingList;
+                } else {
+                    appState.allPublicLists.push(incomingList);
+                }
+
+                if (!appState.joinedListIds.includes(incomingList.id)) {
+                    appState.joinedListIds.push(incomingList.id);
+                }
+
+                if (Array.isArray(decoded.tasks)) {
+                    decoded.tasks.forEach(t => {
+                        const tIdx = appState.sharedTasks.findIndex(x => x.id === t.id);
+                        if (tIdx >= 0) appState.sharedTasks[tIdx] = t;
+                        else appState.sharedTasks.push(t);
+                    });
+                }
+
+                appState.activeListId = incomingList.id;
+                saveLocalState();
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+                showToast(`لیست مشترک «${incomingList.name}» با موفقیت وارد شد.`);
+            } catch (e) {
+                console.error('Share link parse error:', e);
+            }
         }
 
         function switchListFromModal(listId) {
@@ -2655,7 +3152,14 @@
             }
             const newId = 'shared-' + Date.now();
             const code = 'NK-' + Math.floor(1000 + Math.random() * 9000);
-            const newList = { id: newId, name, type: 'shared', inviteCode: code };
+            const newList = {
+                id: newId,
+                name,
+                type: 'shared',
+                inviteCode: code,
+                createdBy: currentUser ? currentUser.uid : null,
+                createdByUsername: appState.currentUsername || null
+            };
 
             appState.allPublicLists.push(newList);
             if (!appState.joinedListIds.includes(newId)) appState.joinedListIds.push(newId);
@@ -2712,7 +3216,7 @@
             if (!box) return;
             box.classList.toggle('hidden');
             if (!box.classList.contains('hidden') && input) {
-                input.value = safeGetStorage(CLOUD_CONFIG_KEY) || '';
+                input.value = safeGetStorage(CLOUD_CONFIG_KEY) || JSON.stringify(firebaseConfig, null, 2);
             }
         }
 
@@ -2720,34 +3224,25 @@
             const input = document.getElementById('cloudConfigInput');
             const raw = input ? input.value.trim() : '';
             if (!raw) {
-                showToast('لطفاً متن JSON تنظیمات Firebase را وارد کنید.', 'error');
+                showToast('لطفاً تنظیمات Firebase را وارد کنید.', 'error');
                 return;
             }
-            try {
-                const parsed = JSON.parse(raw);
-                if (!parsed.apiKey || !parsed.projectId) {
-                    showToast('تنظیمات ناقص است؛ فیلدهای apiKey و projectId الزامی هستند.', 'error');
-                    return;
-                }
-                safeSetStorage(CLOUD_CONFIG_KEY, JSON.stringify(parsed));
-                document.getElementById('cloudConfigBox').classList.add('hidden');
-                showToast('تنظیمات سرور ذخیره شد؛ در حال اتصال...', 'info');
-                await initCloudSync();
-            } catch (e) {
-                showToast('فرمت JSON نامعتبر است؛ لطفاً متن دقیق تنظیمات را کپی کنید.', 'error');
+            const parsed = parseFlexibleFirebaseConfig(raw);
+            if (!parsed) {
+                showToast('تنظیمات نامعتبر است؛ متن کد firebaseConfig را کامل کپی کنید.', 'error');
+                return;
             }
+            safeSetStorage(CLOUD_CONFIG_KEY, JSON.stringify(parsed));
+            document.getElementById('cloudConfigBox').classList.add('hidden');
+            showToast('تنظیمات سرور ذخیره شد؛ در حال اتصال...', 'info');
+            await initCloudSync();
         }
 
-        function clearCloudConfig() {
+        async function resetDefaultCloudConfig() {
             safeRemoveStorage(CLOUD_CONFIG_KEY);
-            cloudConnected = false;
-            db = null;
-            auth = null;
-            currentUser = null;
             document.getElementById('cloudConfigBox').classList.add('hidden');
-            updateSyncBadge(false, 'ذخیره محلی');
-            document.getElementById('fullUserIdDisplay').textContent = 'ذخیره محلی فعال است (برای همگام‌سازی بین چند گوشی مختلف، تنظیمات سرور ابری را وارد کنید).';
-            showToast('اتصال سرور ابری قطع شد و به حالت ذخیره محلی برگشتید.', 'info');
+            showToast('اتصال به سرور پیش‌فرض neshankar-8a8a7 برقرار شد.', 'info');
+            await initCloudSync();
         }
 
         // ================= بخش آمار و گزارش‌های نموداری =================
@@ -2796,15 +3291,13 @@
                 ? `گزارش جامع همه لیست‌ها (${toPersianDigits(getVisibleLists().length)} لیست)`
                 : `گزارش لیست «${currentList.name}»`;
 
-            // ۱. کارت‌های KPI
             document.getElementById('statTotalCount').textContent = toPersianDigits(total);
             document.getElementById('statCompletedCount').textContent = toPersianDigits(completed);
             document.getElementById('statCompletedPct').textContent = `${toPersianDigits(completedPct)}٪`;
             document.getElementById('statPendingCount').textContent = toPersianDigits(pending);
             document.getElementById('statPendingPct').textContent = `${toPersianDigits(pendingPct)}٪`;
 
-            // ۲. نمودار دایره‌ای (SVG Donut)
-            const circumference = 2 * Math.PI * 48; // ~301.59
+            const circumference = 2 * Math.PI * 48;
             const doneLen = total > 0 ? (completed / total) * circumference : 0;
             const pendingLen = total > 0 ? circumference : 0;
 
@@ -2815,7 +3308,6 @@
             document.getElementById('donutLegendDone').textContent = `${toPersianDigits(completed)} (${toPersianDigits(completedPct)}٪)`;
             document.getElementById('donutLegendPending').textContent = `${toPersianDigits(pending)} (${toPersianDigits(pendingPct)}٪)`;
 
-            // پرترافیک‌ترین تاریخ
             const dateMap = {};
             tasks.forEach(t => {
                 const d = (t.date || '').trim();
@@ -2826,7 +3318,6 @@
                 ? `پرترافیک‌ترین تاریخ: ${toPersianDigits(busiestDateEntry[0])} (${toPersianDigits(busiestDateEntry[1])} کار)`
                 : 'پرترافیک‌ترین تاریخ: ثبت نشده';
 
-            // ۳. نمودار میله‌ای دسته‌بندی‌ها
             const catColors = {
                 'عمومی': 'bg-slate-500',
                 'جلسات': 'bg-indigo-500',
@@ -2868,7 +3359,6 @@
                 }).join('');
             }
 
-            // ۴. تحلیل کارهای اشخاص (و کارهای متعدد)
             const peopleStats = {};
             let unassignedCount = 0;
             let unassignedDone = 0;
@@ -2931,7 +3421,6 @@
                                 </div>
                             </div>
 
-                            <!-- نمودار میله‌ای دوگانه (سهم کل + پیشرفت تکمیل) -->
                             <div class="space-y-1">
                                 <div class="w-full h-2 bg-white border border-slate-200/70 rounded-full overflow-hidden">
                                     <div class="h-full bg-violet-500/30 rounded-full relative" style="width: ${relWidth}%">
@@ -2959,7 +3448,6 @@
                 peopleContainer.innerHTML = html;
             }
 
-            // ۵. شاخص‌های تکمیلی و هوشمند
             const geoCount = tasks.filter(t => Number(t.geofence) > 0).length;
             const repeatCount = tasks.filter(t => t.repeat && t.repeat !== 'بدون تکرار').length;
             const mediaCount = tasks.filter(t => t.photo || t.voice).length;
@@ -3153,7 +3641,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             renderAll();
             document.getElementById('authPasswordInput').value = '';
             openAccountModal();
-            showToast(`حساب «${appState.displayName}» ساخته شد و اطلاعات ذخیره گردید.`);
+            showToast(`حساب «${appState.displayName}» ساخته شد و در سرور ذخیره گردید.`);
         }
 
         async function loginAccount() {
@@ -3511,12 +3999,11 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             renderTasks();
         }
 
-        // ================= قابلیت نصب به‌عنوان اپلیکیشن (PWA برای موبایل و دسکتاپ) =================
+        // ================= قابلیت نصب به‌عنوان اپلیکیشن (PWA) =================
         let deferredInstallPrompt = null;
 
         function initPWA() {
             try {
-                // ساخت آیکون SVG اختصاصی نشان‌کار
                 const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><path d="M256 108c-66.3 0-120 53.7-120 120 0 88.5 120 196 120 196s120-107.5 120-196c0-66.3-53.7-120-120-120zm0 164c-24.3 0-44-19.7-44-44s19.7-44 44-44 44 19.7 44 44-19.7 44-44 44z" fill="#ffffff"/></svg>`;
                 const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
 
@@ -3525,7 +4012,6 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
                 if (iconEl) iconEl.href = iconUrl;
                 if (appleIconEl) appleIconEl.href = iconUrl;
 
-                // ساخت مانیفست استاندارد PWA
                 const manifest = {
                     name: 'نشان‌کار | مدیریت هوشمند کارهای مکانی',
                     short_name: 'نشان‌کار',
@@ -3584,7 +4070,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             }
         }
 
-        // اتصال توابع به window برای فراخوانی از دکمه‌های HTML
+        // اتصال توابع به window
         Object.assign(window, {
             switchList,
             toggleHeaderMenu,
@@ -3613,12 +4099,18 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             clearResidence,
             openTeamModal,
             closeTeamModal,
+            openEditListModal,
+            closeEditListModal,
+            saveEditedSharedList,
+            requestDeleteSharedList,
+            leaveSharedList,
+            copyShareListLink,
             saveUserDisplayName,
             createSharedList,
             joinSharedListByCode,
             toggleCloudConfigBox,
             saveCloudConfig,
-            clearCloudConfig,
+            resetDefaultCloudConfig,
             switchListFromModal,
             setSimulatedRole,
             copySpecificInviteCode,
@@ -3655,6 +4147,7 @@ ${peopleLines || '• شخصی ثبت نشده است'}`;
             initTheme();
             initPWA();
             loadLocalState();
+            checkIncomingShareLink();
             initMap();
             renderResidenceMarker();
             renderAll();
