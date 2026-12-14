@@ -2609,8 +2609,8 @@
             });
         }
 
-        // ================= اشتراک‌گذاری کامل اطلاعات یک کار =================
-        async function shareTaskDetails(taskId, event) {
+        // ================= اشتراک‌گذاری کامل اطلاعات یک کار (کپی مستقیم در حافظه) =================
+        function shareTaskDetails(taskId, event) {
             if (event) event.stopPropagation();
             const task = getAllActiveTasks().find(t => t.id === taskId);
             if (!task) return;
@@ -2638,19 +2638,17 @@
 
             const shareText = lines.join('\n');
 
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: `نشان‌کار: ${task.title}`,
-                        text: shareText
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(shareText)
+                    .then(() => {
+                        showToast('اطلاعات کامل کار و لینک نقشه کپی شد؛ در پیام‌رسان Paste کنید.');
+                    })
+                    .catch(() => {
+                        copyTextFallback(shareText, 'اطلاعات کامل کار و لینک نقشه کپی شد؛ در پیام‌رسان Paste کنید.');
                     });
-                    return;
-                } catch (err) {
-                    if (err && err.name === 'AbortError') return;
-                }
+            } else {
+                copyTextFallback(shareText, 'اطلاعات کامل کار و لینک نقشه کپی شد؛ در پیام‌رسان Paste کنید.');
             }
-
-            copyTextFallback(shareText, 'اطلاعات کامل کار و لینک نقشه کپی شد؛ در پیام‌رسان Paste کنید.');
         }
 
         function focusTaskOnMap(taskId, event) {
