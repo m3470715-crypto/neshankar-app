@@ -138,7 +138,7 @@
         <!-- پنل لیست کارها -->
         <aside id="listPanel" class="w-full lg:w-[420px] xl:w-[450px] bg-slate-50 border-l border-slate-200 flex-col h-full z-20 hidden lg:flex">
             <div class="p-3 bg-white border-b border-slate-200/80 space-y-2 shrink-0">
-                <!-- نوار پیشرفت زنده با برچسب دقیق بر اساس فیلتر -->
+                <!-- نوار پیشرفت زنده -->
                 <div id="liveProgressWrap" class="space-y-1">
                     <div class="flex items-center justify-between text-[11px] font-bold">
                         <span class="text-slate-600 flex items-center gap-1.5"><i class="fa-solid fa-bars-progress text-emerald-600"></i><span id="liveProgressLabel">پیشرفت کل لیست</span></span>
@@ -266,8 +266,8 @@
     </main>
 
     <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 px-4 py-2 flex items-center justify-around z-30">
-        <button type="button" onclick="switchMobileTab('map')" class="flex flex-col items-center gap-0.5 text-blue-600 font-semibold text-xs px-3 py-1"><i class="fa-solid fa-map-location-dot text-lg"></i><span>نقشه</span></button>
-        <button type="button" onclick="switchMobileTab('list')" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-3 py-1 relative"><i class="fa-solid fa-list-check text-lg"></i><span>لیست</span><span id="mobilePendingCount" class="absolute -top-0.5 right-1 bg-blue-600 text-white text-[10px] font-bold px-1.5 rounded-full">0</span></button>
+        <button type="button" id="mobileTabMap" onclick="switchMobileTab('map')" class="flex flex-col items-center gap-0.5 text-blue-600 font-semibold text-xs px-3 py-1"><i class="fa-solid fa-map-location-dot text-lg"></i><span>نقشه</span></button>
+        <button type="button" id="mobileTabList" onclick="switchMobileTab('list')" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-3 py-1 relative"><i class="fa-solid fa-list-check text-lg"></i><span>لیست</span><span id="mobilePendingCount" class="absolute -top-0.5 right-1 bg-blue-600 text-white text-[10px] font-bold px-1.5 rounded-full">0</span></button>
         <button type="button" onclick="openCalendarModal()" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-3 py-1"><i class="fa-regular fa-calendar-days text-lg"></i><span>تقویم</span></button>
         <button type="button" onclick="openDriveMode()" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium text-xs px-3 py-1"><i class="fa-solid fa-car text-lg"></i><span>رانندگی</span></button>
     </nav>
@@ -345,7 +345,7 @@
     <!-- مودال تقویم ماهانه شمسی واقعی -->
     <div id="calendarModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4"><div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4"><div class="flex items-center justify-between"><h3 class="font-bold text-base text-slate-800"><i class="fa-regular fa-calendar-days text-sky-600 ml-1.5"></i>تقویم ماهانه شمسی</h3><button type="button" onclick="closeCalendarModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-xmark"></i></button></div><div class="flex items-center justify-between"><button type="button" onclick="changeMonthCal(-1)" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700"><i class="fa-solid fa-chevron-right"></i></button><span id="monthCalHeader" class="font-bold text-sm text-slate-800"></span><button type="button" onclick="changeMonthCal(1)" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700"><i class="fa-solid fa-chevron-left"></i></button></div><div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span class="text-rose-500">ج</span></div><div id="monthCalGrid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div></div></div>
 
-    <!-- سایر مودال‌ها (Import, SavedPlaces, Templates, Team, Stats, Settings, Account, Brief) -->
+    <!-- سایر مودال‌ها -->
     <div id="quickImportModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4"><div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 space-y-3"><div class="flex items-center justify-between"><h3 class="font-bold text-sm text-slate-800">ثبت گروهی کارها</h3><button type="button" onclick="closeQuickImportModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-xmark"></i></button></div><textarea id="quickImportTextarea" rows="6" placeholder="هر خط یک کار..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs"></textarea><button type="button" onclick="executeQuickImport()" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">افزودن همه خط‌ها</button></div></div>
     <div id="savedPlacesModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4"><div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 max-h-[88vh] overflow-y-auto custom-scroll"><div class="flex items-center justify-between"><h3 class="font-bold text-base text-slate-800">مبدأ و مکان‌های منتخب</h3><button type="button" onclick="closeSavedPlacesModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-xmark"></i></button></div><div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2"><div id="savedResLabel" class="text-[11px] text-amber-700 font-bold"></div><div class="flex gap-2"><button type="button" onclick="startPickResidenceOnMap()" class="flex-1 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">انتخاب روی نقشه</button><button type="button" onclick="setResidenceFromGPS()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">GPS</button></div></div><div class="flex gap-1.5"><input id="newSavedPlaceName" type="text" placeholder="نام مکان..." class="flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"><button type="button" onclick="addSavedPlaceFromCenter()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">ذخیره</button></div><div id="savedPlacesList" class="space-y-1.5"></div></div></div>
     <div id="templatesModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4"><div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-3"><div class="flex items-center justify-between"><h3 class="font-bold text-sm text-slate-800">قالب‌های آماده کار</h3><button type="button" onclick="closeTemplatesModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-xmark"></i></button></div><div id="templatesList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div><div class="flex gap-1.5 pt-2 border-t border-slate-100"><input id="newTemplateTitle" type="text" placeholder="عنوان قالب..." class="flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"><button type="button" onclick="saveNewTemplate()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">افزودن</button></div></div></div>
@@ -361,7 +361,7 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -383,6 +383,7 @@
         const PIN_KEY = 'neshankar_app_pin_hash_v4';
         const FONT_KEY = 'neshankar_font_size_v4';
         const HINT_KEY = 'neshankar_hint_dismissed_v4';
+        const DELETED_IDS_KEY = 'neshankar_deleted_ids_v4';
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'neshankar-8a8a7';
 
         const safeGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -397,6 +398,18 @@
         };
         const safeDel = (k) => { try { localStorage.removeItem(k); } catch {} };
 
+        function initPwaAssets() {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2563eb"/><path d="M50 20c-13.8 0-25 11.2-25 25 0 18.8 25 35 25 35s25-16.2 25-35c0-13.8-11.2-25-25-25zm0 34a9 9 0 1 1 0-18 9 9 0 0 1 0 18z" fill="#fff"/></svg>`;
+            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            document.getElementById('pwaIconLink')?.setAttribute('href', iconUrl);
+            document.getElementById('pwaAppleIconLink')?.setAttribute('href', iconUrl);
+            try {
+                const manifest = { name: 'نشان‌کار', short_name: 'نشان‌کار', start_url: '.', display: 'standalone', background_color: '#f8fafc', theme_color: '#2563eb', icons: [{ src: iconUrl, sizes: 'any', type: 'image/svg+xml' }] };
+                const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+                document.getElementById('pwaManifestLink')?.setAttribute('href', blobUrl);
+            } catch {}
+        }
+
         async function sha256(text, salt = '') {
             const data = new TextEncoder().encode(`${salt}::${String(text || '')}`);
             const hash = await crypto.subtle.digest('SHA-256', data);
@@ -406,8 +419,10 @@
             const arr = new Uint8Array(12); crypto.getRandomValues(arr);
             return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
         }
+
         const recentlyModifiedTaskIds = new Set();
-        const deletedTaskIds = new Set();
+        const deletedTaskIds = new Set(JSON.parse(safeGet(DELETED_IDS_KEY) || '[]'));
+        function saveDeletedIds() { safeSet(DELETED_IDS_KEY, JSON.stringify([...deletedTaskIds])); }
         function lockTaskTemporarily(id) {
             if (!id) return;
             recentlyModifiedTaskIds.add(id);
@@ -443,11 +458,12 @@
         ];
         const PERSIAN_MONTH_NAMES = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 
-        let db = null, auth = null, currentUser = null, cloudConnected = false;
+        let db = null, auth = null, currentUser = null, cloudConnected = false, cloudInitInProgress = false;
+        let cloudUnsubscribers = [];
         let map, osmTileLayer, satelliteTileLayer, trafficTileLayer, markersLayer, clusterLayer, guidePinsLayer, geofenceLayer, routePolylineLayer, userLocationMarker, residenceMarker;
         let useCluster = false, pinColorMode = 'priority', roundTripEnabled = false, pinDragUnlocked = false, isQuickPinMode = false, isGuidePinMode = false, isPickingResidence = false, isPickingTaskLocation = false, boxSelectMode = false;
         let boxStartPt = null, boxRectEl = null, currentStatusFilter = 'all', dateRangeFilter = 'all', selectedTopCategoryFilter = '', selectedTagFilter = '', nearMeRadiusKm = 0, mapBoundsFilterEnabled = false;
-        let smartRouteSortEnabled = false, bulkModeEnabled = false, selectedBulkIds = new Set(), tempSubtasks = [], tempPhotoBase64 = null, tempVoiceBase64 = null, mediaRecorder = null, audioChunks = [];
+        let smartRouteSortEnabled = false, bulkModeEnabled = false, selectedBulkIds = new Set(), tempSubtasks = [], tempPhotoBase64 = null, tempVoiceBase64 = null, photoRemoved = false, voiceRemoved = false, mediaRecorder = null, audioChunks = [];
         let selectedNewCatColor = 'indigo', selectedNewCatIcon = 'fa-star', userLocation = null, taskMarkersMap = {}, lastOptimizedRoute = [], undoBuffer = null, undoTimer = null, pendingCompleteTaskId = null;
         let monthCalYear = 1405, monthCalMonth = 9, draggingTaskId = null, expandedCardMenuId = null;
         let alertedGeofenceTaskIds = new Set(), alertedTimeTaskIds = new Set();
@@ -458,6 +474,7 @@
             joinedListIds: ['team-exec'], allPublicLists: [{ id: 'team-exec', name: 'تیم اجرایی', type: 'shared', inviteCode: 'NK-TEAM-842' }],
             personalTasks: [], sharedTasks: []
         };
+        const INITIAL_APP_STATE = JSON.parse(JSON.stringify(appState));
 
         const toFa = (n) => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
         const normDigits = (s) => String(s || '').trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
@@ -472,7 +489,7 @@
             return '1405/09/25';
         }
         { const [iy, im] = normDigits(getTodayFa()).split('/').map(Number); if (iy && im) { monthCalYear = iy; monthCalMonth = im; } }
-        // تقویم جلالی دقیق و سال کبیسه (فاز ۳)
+
         function isJalaliLeapYear(jy) {
             const breaks = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
             let jp = breaks[0], jump = 0, leapJ = -14;
@@ -521,12 +538,17 @@
         function getAllCats() { return Array.isArray(appState.categories) && appState.categories.length ? appState.categories : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)); }
         function getCatMeta(n) { const c = getAllCats().find(x => x.name === n) || { name: n || 'عمومی', icon: 'fa-tag', color: 'slate' }; return { ...c, palette: CATEGORY_PALETTE[c.color] || CATEGORY_PALETTE.slate }; }
         function getStorageKey() { return appState.currentUsername ? `neshankar_u_${appState.currentUsername}` : LOCAL_STORAGE_KEY; }
+        function getCloudUserScope() { return appState.currentUsername ? `acc_${appState.currentUsername}` : (currentUser?.uid || 'guest'); }
         function saveLocalState() { safeSet(getStorageKey(), JSON.stringify(appState)); }
         function loadLocalState(uOverride) {
             const u = uOverride !== undefined ? uOverride : safeGet(ACTIVE_USER_KEY);
-            appState.currentUsername = u || null;
-            const raw = safeGet(getStorageKey()); if (!raw) return;
-            try { appState = { ...appState, ...JSON.parse(raw) }; } catch {}
+            appState = { ...JSON.parse(JSON.stringify(INITIAL_APP_STATE)), currentUsername: u || null };
+            const raw = safeGet(getStorageKey());
+            if (!raw) return;
+            try {
+                const stored = JSON.parse(raw);
+                if (stored && typeof stored === 'object' && !Array.isArray(stored)) appState = { ...appState, ...stored, currentUsername: u || null };
+            } catch {}
         }
         function getVisibleLists() { return [{ id: 'personal', name: 'کارهای شخصی من', type: 'personal' }, ...appState.allPublicLists.filter(l => appState.joinedListIds.includes(l.id))]; }
         function getCurrentList() { return getVisibleLists().find(l => l.id === appState.activeListId) || getVisibleLists()[0]; }
@@ -536,13 +558,15 @@
         function isTaskOverdue(t) { return !!(t && !t.completed && !t.archived && t.date && normDigits(t.date) < getTodayFa()); }
         function extractRegion(t) { return (t.address || '').split(/[،,\-]+/).map(s => s.trim()).filter(Boolean).slice(0,2).join('، ') || ''; }
 
-        // همگام‌سازی آنلاین واقعی با Firestore + منطق Merge
         function mergeRemoteTasks(localArr, remoteArr) {
             const localMap = new Map(localArr.map(t => [t.id, t]));
             const merged = [];
             const seen = new Set();
             for (const rt of remoteArr) {
-                if (deletedTaskIds.has(rt.id)) continue;
+                if (deletedTaskIds.has(rt.id)) {
+                    deleteTaskFromCloud(rt);
+                    continue;
+                }
                 seen.add(rt.id);
                 const lt = localMap.get(rt.id);
                 if (lt && (recentlyModifiedTaskIds.has(rt.id) || ((lt.updatedAtMs || 0) > (rt.updatedAtMs || 0)))) {
@@ -561,13 +585,13 @@
         }
         async function syncUserProfileToCloud() {
             if (!db || !currentUser || !cloudConnected) return;
-            try { await setDoc(doc(db,'artifacts',appId,'users',currentUser.uid,'profile','settings'), { displayName: appState.displayName, residence: appState.residence, categories: getAllCats(), joinedListIds: appState.joinedListIds, savedPlaces: appState.savedPlaces, templates: appState.templates, updatedAt: Date.now() }, { merge: true }); } catch {}
+            try { await setDoc(doc(db,'artifacts',appId,'users',getCloudUserScope(),'profile','settings'), { displayName: appState.displayName, residence: appState.residence, categories: getAllCats(), joinedListIds: appState.joinedListIds, savedPlaces: appState.savedPlaces, templates: appState.templates, updatedAt: Date.now() }, { merge: true }); } catch {}
         }
         async function persistTaskToCloud(task) {
             if (!task) return;
             if (!db || !currentUser || !cloudConnected) { task._unsynced = true; return; }
             const isShared = getVisibleLists().find(l => l.id === task.listId)?.type === 'shared';
-            const ref = isShared ? doc(db,'artifacts',appId,'public','data','shared_tasks',task.id) : doc(db,'artifacts',appId,'users',currentUser.uid,'personal_tasks',task.id);
+            const ref = isShared ? doc(db,'artifacts',appId,'public','data','shared_tasks',task.id) : doc(db,'artifacts',appId,'users',getCloudUserScope(),'personal_tasks',task.id);
             try {
                 const payload = { ...task, updatedAtMs: Date.now() };
                 delete payload._unsynced;
@@ -578,9 +602,10 @@
         async function deleteTaskFromCloud(task) {
             if (!task) return;
             deletedTaskIds.add(task.id);
+            saveDeletedIds();
             if (!db || !currentUser || !cloudConnected) return;
             const isShared = getVisibleLists().find(l => l.id === task.listId)?.type === 'shared';
-            const ref = isShared ? doc(db,'artifacts',appId,'public','data','shared_tasks',task.id) : doc(db,'artifacts',appId,'users',currentUser.uid,'personal_tasks',task.id);
+            const ref = isShared ? doc(db,'artifacts',appId,'public','data','shared_tasks',task.id) : doc(db,'artifacts',appId,'users',getCloudUserScope(),'personal_tasks',task.id);
             try { await deleteDoc(ref); } catch {}
         }
         async function syncAccountSnapshotToCloud() {
@@ -589,43 +614,57 @@
             const lightPersonalTasks = appState.personalTasks.map(({ photo, voice, ...rest }) => rest);
             try { await setDoc(doc(db,'artifacts',appId,'public','data','user_accounts',appState.currentUsername), { username: appState.currentUsername, passwordHash: acc.passwordHash, salt: acc.salt || '', displayName: appState.displayName, residence: appState.residence, categories: getAllCats(), joinedListIds: appState.joinedListIds, personalTasksJson: JSON.stringify(lightPersonalTasks), updatedAt: Date.now() }, { merge: true }); } catch {}
         }
-        async function initCloudSync() {
+        function clearCloudSubscriptions() {
+            cloudUnsubscribers.forEach(unsubscribe => { try { unsubscribe(); } catch {} });
+            cloudUnsubscribers = [];
+        }
+        function attachCloudListeners() {
+            if (!db || !currentUser) return;
+            clearCloudSubscriptions();
+            const scope = getCloudUserScope();
+            cloudUnsubscribers.push(onSnapshot(doc(db,'artifacts',appId,'users',scope,'profile','settings'), snap => {
+                if (!snap.exists()) return; const d = snap.data();
+                if (d.displayName !== undefined) appState.displayName = d.displayName;
+                if (d.residence !== undefined) appState.residence = d.residence;
+                if (Array.isArray(d.categories) && d.categories.length) appState.categories = d.categories;
+                if (Array.isArray(d.joinedListIds) && d.joinedListIds.length) appState.joinedListIds = d.joinedListIds;
+                saveLocalState(); renderResidenceMarker(); renderHeader(); renderTasks();
+            }, () => updateSyncBadge(false, 'خطای همگام‌سازی')));
+            cloudUnsubscribers.push(onSnapshot(collection(db,'artifacts',appId,'users',scope,'personal_tasks'), snap => {
+                const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
+                appState.personalTasks = mergeRemoteTasks(appState.personalTasks, remote);
+                saveLocalState(); renderTasks();
+            }, () => {}));
+            cloudUnsubscribers.push(onSnapshot(collection(db,'artifacts',appId,'public','data','shared_lists'), snap => {
+                const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
+                if (remote.length) { appState.allPublicLists = remote; saveLocalState(); renderHeader(); renderTasks(); }
+            }, () => {}));
+            cloudUnsubscribers.push(onSnapshot(collection(db,'artifacts',appId,'public','data','shared_tasks'), snap => {
+                const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
+                appState.sharedTasks = mergeRemoteTasks(appState.sharedTasks, remote);
+                saveLocalState(); renderTasks();
+            }, () => {}));
+        }
+        async function initCloudSync(forceReattach = false) {
             if (!navigator.onLine) { cloudConnected = false; updateSyncBadge(false, 'آفلاین (ذخیره موقت)'); return; }
+            if (cloudConnected && forceReattach) { attachCloudListeners(); return; }
+            if (cloudInitInProgress || cloudConnected) return;
+            cloudInitInProgress = true;
             try {
+                clearCloudSubscriptions();
                 updateSyncBadge(false, 'در حال اتصال...');
-                const app = initializeApp(DEFAULT_FIREBASE_CONFIG); auth = getAuth(app); db = getFirestore(app);
+                const app = getApps().length ? getApp() : initializeApp(DEFAULT_FIREBASE_CONFIG); auth = getAuth(app); db = getFirestore(app);
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
                 else await signInAnonymously(auth);
                 currentUser = auth.currentUser; if (!currentUser) return updateSyncBadge(false, 'ذخیره محلی');
                 cloudConnected = true; updateSyncBadge(true, 'آنلاین و همگام');
-                onSnapshot(doc(db,'artifacts',appId,'users',currentUser.uid,'profile','settings'), snap => {
-                    if (!snap.exists()) return; const d = snap.data();
-                    if (d.displayName !== undefined) appState.displayName = d.displayName;
-                    if (d.residence !== undefined) appState.residence = d.residence;
-                    if (Array.isArray(d.categories) && d.categories.length) appState.categories = d.categories;
-                    if (Array.isArray(d.joinedListIds) && d.joinedListIds.length) appState.joinedListIds = d.joinedListIds;
-                    saveLocalState(); renderResidenceMarker(); renderHeader(); renderTasks();
-                }, () => updateSyncBadge(false, 'خطای همگام‌سازی'));
-                onSnapshot(collection(db,'artifacts',appId,'users',currentUser.uid,'personal_tasks'), snap => {
-                    const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
-                    appState.personalTasks = mergeRemoteTasks(appState.personalTasks, remote);
-                    saveLocalState(); renderTasks();
-                }, () => {});
-                onSnapshot(collection(db,'artifacts',appId,'public','data','shared_lists'), snap => {
-                    const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
-                    if (remote.length) { appState.allPublicLists = remote; saveLocalState(); renderHeader(); renderTasks(); }
-                }, () => {});
-                onSnapshot(collection(db,'artifacts',appId,'public','data','shared_tasks'), snap => {
-                    const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
-                    appState.sharedTasks = mergeRemoteTasks(appState.sharedTasks, remote);
-                    saveLocalState(); renderTasks();
-                }, () => {});
+                attachCloudListeners();
             } catch { cloudConnected = false; updateSyncBadge(false, 'آفلاین (ذخیره موقت)'); }
+            finally { cloudInitInProgress = false; }
         }
         window.addEventListener('online', () => { initCloudSync(); showToast('آنلاین شدید؛ همگام‌سازی فعال است.'); });
-        window.addEventListener('offline', () => { cloudConnected = false; updateSyncBadge(false, 'آفلاین (ذخیره موقت)'); });
+        window.addEventListener('offline', () => { cloudConnected = false; clearCloudSubscriptions(); updateSyncBadge(false, 'آفلاین (ذخیره موقت)'); });
 
-        // یادآور مکانی (Geofencing) و زمانی (فاز ۳)
         function playAlertBeep() {
             try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const ctx = new C(), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.value = 0.12; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25); } catch {}
         }
@@ -638,7 +677,7 @@
                         if (dm <= Number(t.geofence) && !alertedGeofenceTaskIds.has(t.id)) {
                             alertedGeofenceTaskIds.add(t.id); playAlertBeep();
                             showToast(`📍 به محدوده «${t.title}» رسیدید!`, 'info', 4500);
-                            if (Notification?.permission === 'granted') new Notification('یادآور مکانی نشان‌کار', { body: t.title });
+                            if ('Notification' in window && Notification.permission === 'granted') new Notification('یادآور مکانی نشان‌کار', { body: t.title });
                         }
                     });
                 }, () => {}, { enableHighAccuracy: true, maximumAge: 15000 });
@@ -651,7 +690,7 @@
                     if (diff >= 0 && diff <= 10 && !alertedTimeTaskIds.has(t.id)) {
                         alertedTimeTaskIds.add(t.id); playAlertBeep();
                         showToast(`⏰ ${diff === 0 ? 'موعد' : toFa(diff) + ' دقیقه تا'} کار «${t.title}»`, 'info', 4500);
-                        if (Notification?.permission === 'granted') new Notification('یادآور زمانی نشان‌کار', { body: t.title });
+                        if ('Notification' in window && Notification.permission === 'granted') new Notification('یادآور زمانی نشان‌کار', { body: t.title });
                     }
                 });
             }, 30000);
@@ -788,7 +827,6 @@
             const container = document.getElementById('taskListContainer'), q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase(), td = getTodayFa();
             const selectedRegion = document.getElementById('dynamicSortValueSelect')?.value || '';
             const allList = getTasksForCurrentList(), active = allList.filter(t => !t.archived);
-            // فاز ۴: هماهنگ‌سازی دقیق برچسب نوار پیشرفت با فیلتر فعلی
             const progScope = dateRangeFilter === 'today' ? active.filter(t => normDigits(t.date) === td) : active;
             const doneCount = progScope.filter(t => t.completed).length, pct = progScope.length ? Math.round((doneCount / progScope.length) * 100) : 0;
             document.getElementById('liveProgressLabel').textContent = dateRangeFilter === 'today' ? 'پیشرفت امروز' : 'پیشرفت کل لیست';
@@ -872,12 +910,11 @@
                     </div>
                 </div>`);
                 m.on('click', () => showRoadEtaToTask(t));
-                m.on('dragend', ev => { const p = ev.target.getLatLng(); t.lat = p.lat; t.lng = p.lng; lockTaskTemporarily(t.id); fetchReverseAddress(p.lat, p.lng, t); showToast('موقعیت و آدرس به‌روزرسانی شد.'); });
+                m.on('dragend', ev => { const p = ev.target.getLatLng(); t.lat = p.lat; t.lng = p.lng; t.updatedAtMs = Date.now(); lockTaskTemporarily(t.id); saveLocalState(); persistTaskToCloud(t); fetchReverseAddress(p.lat, p.lng, t); showToast('موقعیت ذخیره شد؛ آدرس در حال به‌روزرسانی است.'); });
                 (useCluster ? clusterLayer : markersLayer).addLayer(m); taskMarkersMap[t.id] = m;
             });
         }
 
-        // فاز ۴: رفع باگ لینک گوگل مپس برای کارهای بدون مکان
         function shareTaskDetails(id) {
             const t = getAllActiveTasks().find(x => x.id === id); if (!t) return;
             let text = `📌 ${t.title}\n📍 ${t.address || 'بدون آدرس'}`;
@@ -885,7 +922,6 @@
             navigator.clipboard?.writeText(text); showToast('مشخصات کار کپی شد.');
         }
 
-        // فاز ۲: فشرده‌سازی عکس با canvas قبل از ذخیره
         function handlePhotoUpload(e) {
             const f = e.target.files[0]; if (!f) return;
             const r = new FileReader(); r.onload = ev => {
@@ -901,7 +937,6 @@
             }; r.readAsDataURL(f);
         }
 
-        // فاز ۳: تقویم ماهانه شمسی واقعی (جلالی)
         function renderMonthCalendar() {
             document.getElementById('monthCalHeader').textContent = `${PERSIAN_MONTH_NAMES[monthCalMonth - 1]} ${toFa(monthCalYear)}`;
             const firstGreg = jalaliToGregorian(monthCalYear, monthCalMonth, 1);
@@ -923,14 +958,14 @@
             if (t) {
                 t.completed = true; t.completedAt = new Date().toLocaleString('fa-IR');
                 t.completionReport = document.getElementById('completeReportInput').value.trim();
-                lockTaskTemporarily(t.id); persistTaskToCloud(t);
-                // فاز ۳: تکرار خودکار کارها
+                lockTaskTemporarily(t.id);
                 if (t.repeat && t.repeat !== 'بدون تکرار' && !t.recurrenceSpawned) {
                     t.recurrenceSpawned = true;
                     const nextTask = { ...t, id: 't_' + (Date.now()+1), date: getNextRecurringDate(t.date, t.repeat), completed: false, completedAt: null, completionReport: '', recurrenceSpawned: false };
                     pool.unshift(nextTask); lockTaskTemporarily(nextTask.id); persistTaskToCloud(nextTask);
                     showToast(`نوبت بعدی (${toFa(nextTask.date)}) خودکار ثبت شد.`);
                 }
+                persistTaskToCloud(t);
                 saveLocalState(); renderTasks();
             }
             closeCompleteReportModal();
@@ -941,11 +976,32 @@
         function toggleArchiveTask(id) { const t = getCurrentPool().find(x => x.id === id); if (t) { t.archived = !t.archived; saveLocalState(); persistTaskToCloud(t); renderTasks(); } }
         function duplicateTask(id) { const p = getCurrentPool(), t = p.find(x => x.id === id); if (!t) return; const nt = { ...JSON.parse(JSON.stringify(t)), id: 't_'+Date.now(), title: t.title+' (کپی)', completed: false }; p.unshift(nt); saveLocalState(); persistTaskToCloud(nt); renderTasks(); }
         function deleteTaskWithUndo(id) { const p = getCurrentPool(), i = p.findIndex(x => x.id === id); if (i < 0) return; const [rem] = p.splice(i,1); undoBuffer = { task: rem, type: getCurrentList().type }; saveLocalState(); deleteTaskFromCloud(rem); renderTasks(); document.getElementById('toastUndoBtn').classList.remove('hidden'); showToast('کار حذف شد.', 'info', 5000); clearTimeout(undoTimer); undoTimer = setTimeout(() => { undoBuffer = null; document.getElementById('toastUndoBtn').classList.add('hidden'); }, 5000); }
-        function executeUndoDelete() { if (!undoBuffer) return; deletedTaskIds.delete(undoBuffer.task.id); (undoBuffer.type==='shared'?appState.sharedTasks:appState.personalTasks).unshift(undoBuffer.task); persistTaskToCloud(undoBuffer.task); undoBuffer = null; document.getElementById('toastUndoBtn').classList.add('hidden'); saveLocalState(); renderTasks(); }
+        function executeUndoDelete() { if (!undoBuffer) return; deletedTaskIds.delete(undoBuffer.task.id); saveDeletedIds(); (undoBuffer.type==='shared'?appState.sharedTasks:appState.personalTasks).unshift(undoBuffer.task); persistTaskToCloud(undoBuffer.task); undoBuffer = null; document.getElementById('toastUndoBtn').classList.add('hidden'); saveLocalState(); renderTasks(); }
         function toggleTaskComplete(id) { const t = getCurrentPool().find(x => x.id === id); if (!t) return; if (!t.completed) { pendingCompleteTaskId = id; document.getElementById('completeReportInput').value = ''; document.getElementById('completeReportModal').classList.remove('hidden'); document.getElementById('completeReportModal').classList.add('flex'); } else { t.completed = false; t.completedAt = null; saveLocalState(); persistTaskToCloud(t); renderTasks(); } }
-        function quickCompleteTask(id) { const pool = getCurrentPool(), t = pool.find(x => x.id === id); if (!t) return; t.completed = true; t.completedAt = new Date().toLocaleString('fa-IR'); lockTaskTemporarily(t.id); persistTaskToCloud(t); if (t.repeat && t.repeat !== 'بدون تکرار' && !t.recurrenceSpawned) { t.recurrenceSpawned = true; const nt = { ...t, id: 't_'+(Date.now()+1), date: getNextRecurringDate(t.date, t.repeat), completed: false, completedAt: null, completionReport: '', recurrenceSpawned: false }; pool.unshift(nt); lockTaskTemporarily(nt.id); persistTaskToCloud(nt); } saveLocalState(); renderTasks(); showToast('کار با موفقیت انجام شد.'); }
+        function quickCompleteTask(id) { const pool = getCurrentPool(), t = pool.find(x => x.id === id); if (!t) return; t.completed = true; t.completedAt = new Date().toLocaleString('fa-IR'); lockTaskTemporarily(t.id); if (t.repeat && t.repeat !== 'بدون تکرار' && !t.recurrenceSpawned) { t.recurrenceSpawned = true; const nt = { ...t, id: 't_'+(Date.now()+1), date: getNextRecurringDate(t.date, t.repeat), completed: false, completedAt: null, completionReport: '', recurrenceSpawned: false }; pool.unshift(nt); lockTaskTemporarily(nt.id); persistTaskToCloud(nt); } persistTaskToCloud(t); saveLocalState(); renderTasks(); showToast('کار با موفقیت انجام شد.'); }
         function closeCompleteReportModal() { document.getElementById('completeReportModal').classList.add('hidden'); document.getElementById('completeReportModal').classList.remove('flex'); }
-        function exportTaskIcs(id) { const t = getCurrentPool().find(x => x.id === id); if (!t) return; const d = new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:${d}\nDTEND:${d}\nSUMMARY:${t.title}\nLOCATION:${t.address||''}\nEND:VEVENT\nEND:VCALENDAR`], { type: 'text/calendar' })); a.download = `${t.title}.ics`; a.click(); }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        function exportTaskIcs(id) {
+            const t = getCurrentPool().find(x => x.id === id); if (!t) return;
+            let startDate = new Date();
+            const parts = normDigits(t.date || '').split('/').map(Number);
+            if (parts.length === 3 && !parts.some(isNaN)) {
+                startDate = jalaliToGregorian(parts[0], parts[1], parts[2]);
+            }
+            const [hh, mm] = (t.time || '10:00').split(':').map(Number);
+            startDate.setHours(isNaN(hh) ? 10 : hh, isNaN(mm) ? 0 : mm, 0, 0);
+            const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
+            const fmt = (dt) => dt.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+            const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:${fmt(startDate)}\r\nDTEND:${fmt(endDate)}\r\nSUMMARY:${t.title}\r\nLOCATION:${t.address||''}\r\nDESCRIPTION:${(t.description||'').replace(/\n/g,'\\n')}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+            downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), `${t.title}.ics`);
+        }
+
         function onCardDragStart(id) { draggingTaskId = id; }
         function onCardDrop(tid) { if (!draggingTaskId || draggingTaskId === tid) return; const p = getCurrentPool(), a = p.findIndex(x=>x.id===draggingTaskId), b = p.findIndex(x=>x.id===tid); if (a<0||b<0) return; const [it] = p.splice(a,1); p.splice(b,0,it); p.forEach((x,i)=>{ x.order = i; lockTaskTemporarily(x.id); persistTaskToCloud(x); }); draggingTaskId = null; saveLocalState(); renderTasks(); showToast('ترتیب دستی ذخیره شد.'); }
         function moveOverdueToToday() { const td = getTodayFa(); getCurrentPool().forEach(t => { if (isTaskOverdue(t)) { t.date = td; persistTaskToCloud(t); } }); saveLocalState(); renderTasks(); }
@@ -959,7 +1015,7 @@
 
         function toggleTaskMoreOptions() { document.getElementById('taskMoreOptionsBox').classList.toggle('hidden'); document.getElementById('moreOptionsChevron').classList.toggle('rotate-180'); }
         function openTaskModal(id = null, lat = null, lng = null, isQuick = false) {
-            document.getElementById('taskForm').reset(); tempSubtasks = []; tempPhotoBase64 = null; tempVoiceBase64 = null;
+            document.getElementById('taskForm').reset(); tempSubtasks = []; tempPhotoBase64 = null; tempVoiceBase64 = null; photoRemoved = false; voiceRemoved = false;
             document.getElementById('taskMoreOptionsBox').classList.add('hidden');
             document.getElementById('moreOptionsChevron')?.classList.remove('rotate-180');
             document.getElementById('taskIsQuickPin').value = isQuick?'true':'false';
@@ -969,9 +1025,11 @@
             document.getElementById('voiceAudioPreview').src = '';
             document.getElementById('voiceStatusText').textContent = 'بدون ویس';
             document.getElementById('taskHistoryMeta').classList.add('hidden');
+            const titleEl = document.getElementById('taskModalTitle');
             populatePeopleDatalist();
             if (id) {
                 const t = getAllActiveTasks().find(x => x.id === id); if (!t) return;
+                if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-500"></i><span>ویرایش کار</span>';
                 document.getElementById('taskId').value = t.id; document.getElementById('taskLat').value = t.lat||''; document.getElementById('taskLng').value = t.lng||'';
                 document.getElementById('taskTitle').value = t.title||''; document.getElementById('taskAddress').value = t.address||''; document.getElementById('taskDesc').value = t.description||'';
                 document.getElementById('taskDate').value = t.date||getTodayFa(); document.getElementById('taskTime').value = t.time||'10:00'; document.getElementById('taskPriority').value = t.priority||'normal';
@@ -982,6 +1040,7 @@
                 if (t.voice) { document.getElementById('voiceAudioPreview').src = t.voice; document.getElementById('voicePlayerContainer').classList.remove('hidden'); document.getElementById('voiceStatusText').textContent = 'ویس ذخیره شده'; }
                 const hm = document.getElementById('taskHistoryMeta'); hm.innerHTML = `ایجاد: ${esc(t.createdAt||'—')} | ویرایش: ${esc(t.updatedAt||'—')}`; hm.classList.remove('hidden');
             } else {
+                if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-circle-plus text-blue-600"></i><span>ثبت کار جدید</span>';
                 const c = map ? map.getCenter() : TEHRAN_CENTER;
                 document.getElementById('taskId').value = ''; document.getElementById('taskLat').value = lat!==null?lat:c.lat; document.getElementById('taskLng').value = lng!==null?lng:c.lng;
                 document.getElementById('taskDate').value = getTodayFa(); renderCategoryChips('عمومی');
@@ -999,7 +1058,7 @@
                 time: document.getElementById('taskTime').value, priority: document.getElementById('taskPriority').value, category: document.getElementById('taskCategory').value||'عمومی',
                 repeat: document.getElementById('taskRepeat').value, geofence: parseInt(document.getElementById('taskGeofence').value,10)||0, person: document.getElementById('taskPerson').value.trim(),
                 phone: document.getElementById('taskPhone').value.trim(), tags: document.getElementById('taskTags').value.split(/[،,\s]+/).filter(Boolean), subtasks: tempSubtasks,
-                isQuickPin: document.getElementById('taskIsQuickPin').value==='true', photo: tempPhotoBase64??(ex?.photo||null), voice: tempVoiceBase64??(ex?.voice||null),
+                isQuickPin: document.getElementById('taskIsQuickPin').value==='true', photo: photoRemoved ? null : (tempPhotoBase64 ?? (ex?.photo || null)), voice: voiceRemoved ? null : (tempVoiceBase64 ?? (ex?.voice || null)),
                 completed: ex?.completed||false, pinned: ex?.pinned||false, archived: ex?.archived||false, createdAt: ex?.createdAt||now, updatedAt: now, updatedAtMs: Date.now()
             };
             if (ex) pool[pool.indexOf(ex)] = obj; else pool.unshift(obj);
@@ -1014,14 +1073,18 @@
         function removeTempSubtask(i) { tempSubtasks.splice(i, 1); renderTempSubtasks(); }
         function renderTempSubtasks() { document.getElementById('tempSubtasksList').innerHTML = tempSubtasks.map((s,i) => `<div class="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border"><label class="flex items-center gap-1.5"><input type="checkbox" ${s.done?'checked':''} onchange="toggleTempSubtask(${i}, this.checked)"><span>${esc(s.text)}</span></label><button type="button" onclick="removeTempSubtask(${i})" class="text-red-500"><i class="fa-solid fa-xmark"></i></button></div>`).join(''); }
         function autoFillPhoneByPerson(name) { const f = getAllActiveTasks().find(t => t.person === name && t.phone); if (f && !document.getElementById('taskPhone').value) document.getElementById('taskPhone').value = f.phone; }
-        function renderCategoryChips(sel) { document.getElementById('taskCategory').value = sel; document.getElementById('categoryChipsContainer').innerHTML = getAllCats().map(c => `<button type="button" onclick="renderCategoryChips('${esc(c.name)}')" class="px-2.5 py-1 rounded-xl border text-xs font-bold ${c.name===sel?(CATEGORY_PALETTE[c.color]?.active||''):(CATEGORY_PALETTE[c.color]?.chip||'')}">${esc(c.name)}</button>`).join(''); }
+        function selectCategoryByIndex(i) { const c = getAllCats()[i]; if (c) renderCategoryChips(c.name); }
+        function renderCategoryChips(sel) {
+            document.getElementById('taskCategory').value = sel;
+            document.getElementById('categoryChipsContainer').innerHTML = getAllCats().map((c, i) => `<button type="button" onclick="selectCategoryByIndex(${i})" class="px-2.5 py-1 rounded-xl border text-xs font-bold ${c.name===sel?(CATEGORY_PALETTE[c.color]?.active||''):(CATEGORY_PALETTE[c.color]?.chip||'')}">${esc(c.name)}</button>`).join('');
+        }
         function toggleCustomCategoryCreator() { const b = document.getElementById('customCategoryCreatorBox'); b.classList.toggle('hidden'); if (!b.classList.contains('hidden')) renderCustomCategoryPickers(); }
         function selectNewCatColor(k) { selectedNewCatColor = k; renderCustomCategoryPickers(); }
         function selectNewCatIcon(ic) { selectedNewCatIcon = ic; renderCustomCategoryPickers(); }
         function renderCustomCategoryPickers() { document.getElementById('customCategoryColorPicker').innerHTML = Object.entries(CATEGORY_PALETTE).map(([k,v]) => `<button type="button" onclick="selectNewCatColor('${k}')" class="w-6 h-6 rounded-full ${v.dot} ${k===selectedNewCatColor?'ring-2 ring-indigo-600':''}"></button>`).join(''); document.getElementById('customCategoryIconPicker').innerHTML = CATEGORY_ICONS.map(ic => `<button type="button" onclick="selectNewCatIcon('${ic}')" class="w-7 h-7 rounded-lg border ${ic===selectedNewCatIcon?'bg-indigo-600 text-white':'bg-slate-50'}"><i class="fa-solid ${ic}"></i></button>`).join(''); }
         function saveNewCustomCategory() { const n = document.getElementById('newCategoryNameInput').value.trim(); if (!n) return; appState.categories = [...getAllCats(), { name: n, color: selectedNewCatColor, icon: selectedNewCatIcon }]; saveLocalState(); syncUserProfileToCloud(); renderCategoryChips(n); toggleCustomCategoryCreator(); }
         function setQuickPersianDate(off) { document.getElementById('taskDate').value = getTodayFa(off); }
-        function clearPhoto() { tempPhotoBase64 = null; document.getElementById('photoPreviewContainer').classList.add('hidden'); }
+        function clearPhoto() { tempPhotoBase64 = null; photoRemoved = true; document.getElementById('photoPreviewContainer').classList.add('hidden'); document.getElementById('photoPreviewImg').src = ''; }
         async function toggleVoiceRecording() {
             const btn = document.getElementById('recordVoiceBtn');
             try {
@@ -1035,7 +1098,7 @@
                 if (btn) btn.textContent = 'ضبط';
             }
         }
-        function clearVoice() { tempVoiceBase64 = null; document.getElementById('voicePlayerContainer').classList.add('hidden'); }
+        function clearVoice() { tempVoiceBase64 = null; voiceRemoved = true; document.getElementById('voicePlayerContainer').classList.add('hidden'); document.getElementById('voiceAudioPreview').src = ''; document.getElementById('voiceStatusText').textContent = 'بدون ویس'; }
         function useCurrentLocationForTask() { navigator.geolocation?.getCurrentPosition(p => { document.getElementById('taskLat').value = p.coords.latitude; document.getElementById('taskLng').value = p.coords.longitude; fetchReverseAddress(p.coords.latitude, p.coords.longitude); }); }
 
         function openDriveMode() { const n = getTasksForCurrentList().find(t => !t.completed && !t.archived); document.getElementById('driveModeBody').innerHTML = n ? `<div class="text-lg font-extrabold">${esc(n.title)}</div><div class="text-xs text-slate-500">${esc(n.address||'بدون آدرس')}</div><div class="grid grid-cols-2 gap-2">${n.lat?`<button type="button" onclick="openNavModal('${n.id}')" class="py-3 rounded-2xl bg-blue-600 text-white font-bold text-sm">مسیریابی</button>`:''}${n.phone?`<a href="tel:${esc(n.phone)}" class="py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm">تماس</a>`:''}</div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="quickCompleteTask('${n.id}'); closeDriveMode();" class="py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm">انجام سریع ✓</button><button type="button" onclick="toggleTaskComplete('${n.id}'); closeDriveMode();" class="py-3 rounded-2xl bg-slate-100 text-slate-800 font-bold text-xs">با گزارش</button></div>` : '<div class="py-6 text-emerald-700 font-bold">همه کارها انجام شده‌اند!</div>'; document.getElementById('driveModeModal').classList.remove('hidden'); document.getElementById('driveModeModal').classList.add('flex'); }
@@ -1077,7 +1140,7 @@
             if (u.length < 3 || pw.length < 4) return showToast('نام کاربری یا رمز کوتاه است.', 'error');
             const accs = JSON.parse(safeGet(ACCOUNTS_KEY)||'{}'), salt = generateSalt(), passwordHash = await sha256(pw, salt);
             accs[u] = { username: u, passwordHash, salt, displayName: dn||u }; safeSet(ACCOUNTS_KEY, JSON.stringify(accs)); safeSet(ACTIVE_USER_KEY, u);
-            appState.currentUsername = u; appState.displayName = dn||u; saveLocalState(); await syncAccountSnapshotToCloud(); closeAccountModal(); renderHeader(); showToast('حساب با موفقیت ساخته و همگام شد.');
+            appState.currentUsername = u; appState.displayName = dn||u; saveLocalState(); await syncAccountSnapshotToCloud(); initCloudSync(true); closeAccountModal(); renderHeader(); showToast('حساب با موفقیت ساخته و همگام شد.');
         }
         async function loginAccount() {
             const u = document.getElementById('authUsernameInput').value.trim().toLowerCase(), pw = document.getElementById('authPasswordInput').value.trim();
@@ -1088,15 +1151,16 @@
                     if (snap.exists()) {
                         const d = snap.data(); if (d.passwordHash !== await sha256(pw, d.salt||'')) return showToast('رمز اشتباه است.', 'error');
                         accs[u] = { username: u, passwordHash: d.passwordHash, salt: d.salt||'', displayName: d.displayName||u }; safeSet(ACCOUNTS_KEY, JSON.stringify(accs)); safeSet(ACTIVE_USER_KEY, u);
-                        appState.currentUsername = u; appState.displayName = d.displayName||u; appState.residence = d.residence||null; appState.personalTasks = d.personalTasksJson?JSON.parse(d.personalTasksJson):[];
-                        saveLocalState(); renderResidenceMarker(); renderHeader(); renderTasks(); closeAccountModal(); return showToast('اطلاعات از سرور بازیابی شد.');
+                        loadLocalState(u);
+                        appState.displayName = d.displayName||u; appState.residence = d.residence||null; appState.personalTasks = d.personalTasksJson?JSON.parse(d.personalTasksJson):[];
+                        saveLocalState(); initCloudSync(true); renderResidenceMarker(); renderGuidePins(); renderHeader(); renderTasks(); closeAccountModal(); return showToast('اطلاعات از سرور بازیابی شد.');
                     }
                 } catch {}
             }
             if (!acc || acc.passwordHash !== await sha256(pw, acc.salt||'')) return showToast('اطلاعات ورود اشتباه است.', 'error');
-            safeSet(ACTIVE_USER_KEY, u); loadLocalState(u); renderResidenceMarker(); renderHeader(); renderTasks(); closeAccountModal(); showToast('خوش آمدید!');
+            safeSet(ACTIVE_USER_KEY, u); loadLocalState(u); initCloudSync(true); renderResidenceMarker(); renderGuidePins(); renderHeader(); renderTasks(); closeAccountModal(); showToast('خوش آمدید!');
         }
-        function logoutAccount() { safeDel(ACTIVE_USER_KEY); appState.currentUsername = null; loadLocalState(null); renderHeader(); renderTasks(); closeAccountModal(); }
+        function logoutAccount() { safeDel(ACTIVE_USER_KEY); appState.currentUsername = null; loadLocalState(null); initCloudSync(true); renderResidenceMarker(); renderGuidePins(); renderHeader(); renderTasks(); closeAccountModal(); }
 
         function openStatsModal() { renderStatsDashboard(); document.getElementById('statsModal').classList.remove('hidden'); document.getElementById('statsModal').classList.add('flex'); }
         function closeStatsModal() { document.getElementById('statsModal').classList.add('hidden'); document.getElementById('statsModal').classList.remove('flex'); }
@@ -1112,7 +1176,11 @@
             const done = ts.filter(t=>t.completed).length;
             document.getElementById('statsCardsGrid').innerHTML = `<div class="bg-slate-50 rounded-2xl p-3"><div class="text-[10px]">کل</div><div class="text-xl font-extrabold">${toFa(ts.length)}</div></div><div class="bg-emerald-50 rounded-2xl p-3"><div class="text-[10px]">انجام‌شده</div><div class="text-xl font-extrabold text-emerald-600">${toFa(done)}</div></div><div class="bg-amber-50 rounded-2xl p-3"><div class="text-[10px]">مانده</div><div class="text-xl font-extrabold text-amber-600">${toFa(ts.length-done)}</div></div>`;
         }
-        function exportTasksToExcelCSV() { const h = ['عنوان','وضعیت','تاریخ','شخص','گزارش']; const r = getTasksForCurrentList().map(t=>[t.title,t.completed?'انجام‌شده':'مانده',t.date,t.person,t.completionReport||''].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+[h.join(','),...r].join('\r\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'neshankar-report.csv'; a.click(); }
+        function exportTasksToExcelCSV() {
+            const h = ['عنوان','وضعیت','تاریخ','شخص','گزارش'];
+            const r = getTasksForCurrentList().map(t=>[t.title,t.completed?'انجام‌شده':'مانده',t.date,t.person,t.completionReport||''].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','));
+            downloadBlob(new Blob(['\uFEFF'+[h.join(','),...r].join('\r\n')], { type: 'text/csv;charset=utf-8;' }), 'neshankar-report.csv');
+        }
 
         function setStatusFilter(s) { currentStatusFilter = s; document.querySelectorAll('.status-chip').forEach(b=>b.className=`status-chip px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 ${b.dataset.status===s?'bg-blue-600 text-white':'bg-slate-100 text-slate-600'}`); renderTasks(); }
         function onDateRangeFilterChange(v) { dateRangeFilter = v; document.getElementById('customDateFilterBox').classList.toggle('hidden', v!=='single'&&v!=='range'); renderTasks(); }
@@ -1138,7 +1206,20 @@
         function toggleHeaderMenu(e) { e.stopPropagation(); document.getElementById('headerMenuDropdown').classList.toggle('hidden'); }
         function closeHeaderMenu() { document.getElementById('headerMenuDropdown').classList.add('hidden'); }
         function toggleThemeMode() { const d = !document.documentElement.classList.contains('dark'); document.documentElement.classList.toggle('dark', d); safeSet(THEME_KEY, d?'dark':'light'); document.getElementById('themeMenuLabel').textContent = d?'تیره':'روشن'; }
-        function switchMobileTab(t) { const lp = document.getElementById('listPanel'), mp = document.getElementById('mapPanel'); if (t==='list') { lp.classList.remove('hidden'); lp.classList.add('flex'); mp.classList.add('hidden'); } else { lp.classList.add('hidden'); lp.classList.remove('flex'); mp.classList.remove('hidden'); setTimeout(()=>map?.invalidateSize(),100); } }
+        function switchMobileTab(t) {
+            const lp = document.getElementById('listPanel'), mp = document.getElementById('mapPanel');
+            const tabMap = document.getElementById('mobileTabMap'), tabList = document.getElementById('mobileTabList');
+            if (t === 'list') {
+                lp.classList.remove('hidden'); lp.classList.add('flex'); mp.classList.add('hidden');
+                tabList?.classList.replace('text-slate-500', 'text-blue-600'); tabList?.classList.replace('font-medium', 'font-semibold');
+                tabMap?.classList.replace('text-blue-600', 'text-slate-500'); tabMap?.classList.replace('font-semibold', 'font-medium');
+            } else {
+                lp.classList.add('hidden'); lp.classList.remove('flex'); mp.classList.remove('hidden');
+                tabMap?.classList.replace('text-slate-500', 'text-blue-600'); tabMap?.classList.replace('font-medium', 'font-semibold');
+                tabList?.classList.replace('text-blue-600', 'text-slate-500'); tabList?.classList.replace('font-semibold', 'font-medium');
+                setTimeout(() => map?.invalidateSize(), 100);
+            }
+        }
         function locateUserOnMap() { navigator.geolocation?.getCurrentPosition(p => { userLocation = { lat: p.coords.latitude, lng: p.coords.longitude }; if (userLocationMarker) map.removeLayer(userLocationMarker); userLocationMarker = L.circleMarker([userLocation.lat, userLocation.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).addTo(map); map.flyTo([userLocation.lat, userLocation.lng], 15); }); }
         function fitAllMarkers() { const pts = getTasksForCurrentList().filter(t=>t.lat&&t.lng).map(t=>[t.lat,t.lng]); if (appState.residence) pts.push([appState.residence.lat, appState.residence.lng]); if (pts.length>1) map.fitBounds(L.latLngBounds(pts), { padding: [50,50] }); else if (pts.length===1) map.setView(pts[0], 14); }
         function focusTaskOnMap(id) { const t = getAllActiveTasks().find(x=>x.id===id); if (!t||!t.lat) return; if (window.innerWidth<1024) switchMobileTab('map'); map.flyTo([t.lat, t.lng], 15); setTimeout(() => { taskMarkersMap[id]?.openPopup(); }, 350); showRoadEtaToTask(t); }
@@ -1155,9 +1236,35 @@
         function copyCurrentListInviteCode() { const c = getCurrentList().inviteCode; if (c) { navigator.clipboard?.writeText(c); showToast('کد دعوت کپی شد.'); } }
         function flyToSearchResult(lat, lng) { map?.flyTo([lat, lng], 15); document.getElementById('quickMapSearchResults')?.classList.add('hidden'); }
         async function quickSearchOnMainMap() { const q = document.getElementById('quickMapSearchInput').value.trim(); if (!q) return; const c = extractCoordsFromText(q); if (c) return map.flyTo([c.lat, c.lng], 16); try { const list = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=ir&accept-language=fa&q=${encodeURIComponent(q)}`)).json(); const b = document.getElementById('quickMapSearchResults'); b.innerHTML = list.map(i=>`<button type="button" onclick="flyToSearchResult(${i.lat}, ${i.lon})" class="w-full text-right p-2 text-xs hover:bg-blue-50">${esc(i.display_name)}</button>`).join(''); b.classList.remove('hidden'); } catch {} }
-        function downloadBackupFile() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(appState,null,2)], { type: 'application/json' })); a.download = 'neshankar-backup.json'; a.click(); }
-        function handleRestoreBackupFile(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { appState = { ...appState, ...JSON.parse(ev.target.result) }; saveLocalState(); renderHeader(); renderTasks(); closeAccountModal(); showToast('بازیابی شد.'); } catch {} }; r.readAsText(f); }
-        async function requestBrowserNotificationPermission() { if ('Notification' in window) await Notification.requestPermission(); showToast('اعلان‌ها بررسی شدند.'); }
+        function downloadBackupFile() { downloadBlob(new Blob([JSON.stringify(appState,null,2)], { type: 'application/json' }), 'neshankar-backup.json'); }
+        function handleRestoreBackupFile(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                try {
+                    appState = { ...appState, ...JSON.parse(ev.target.result) };
+                    saveLocalState(); renderResidenceMarker(); renderGuidePins(); renderHeader(); renderTasks(); closeAccountModal();
+                    showToast('بکاپ با موفقیت بازیابی شد.');
+                } catch { showToast('فایل بکاپ نامعتبر است.', 'error'); }
+                e.target.value = '';
+            };
+            r.readAsText(f);
+        }
+        function updateNotifBellUI() {
+            const icon = document.getElementById('notifBellIcon');
+            if (!icon || !('Notification' in window)) return;
+            if (Notification.permission === 'granted') icon.className = 'fa-solid fa-bell text-sm text-emerald-600';
+            else if (Notification.permission === 'denied') icon.className = 'fa-regular fa-bell-slash text-sm text-rose-500';
+            else icon.className = 'fa-regular fa-bell text-sm';
+        }
+        async function requestBrowserNotificationPermission() {
+            if (!('Notification' in window)) return showToast('مرورگر از اعلان پشتیبانی نمی‌کند.', 'error');
+            const res = await Notification.requestPermission();
+            updateNotifBellUI();
+            if (res === 'granted') showToast('اعلان‌ها فعال شدند.');
+            else if (res === 'denied') showToast('مجوز اعلان توسط مرورگر مسدود شده است.', 'error');
+            else showToast('درخواست اعلان لغو شد.', 'info');
+        }
         let toastTimer; function showToast(msg, type = 'success', ms = 2600) { const t = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg; document.getElementById('toastIcon').className = type==='error'?'fa-solid fa-circle-exclamation text-rose-400':(type==='info'?'fa-solid fa-circle-info text-sky-400':'fa-solid fa-circle-check text-emerald-400'); t.classList.remove('opacity-0','translate-y-[-10px]'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.add('opacity-0','translate-y-[-10px]'), ms); }
 
         document.addEventListener('click', e => {
@@ -1180,7 +1287,7 @@
             locateUserOnMap, fitAllMarkers, switchMobileTab, focusTaskOnMap, openTaskModal, closeTaskModal, toggleTaskMoreOptions, saveTask,
             toggleTaskNoLocation, startPickTaskLocationFromModal, cancelPickTaskLocationMode, tryExtractCoordsFromLinkInput, startVoiceToText,
             useCurrentLocationForTask, addTempSubtask, toggleTempSubtask, removeTempSubtask, autoFillPhoneByPerson, handlePhotoUpload, clearPhoto, toggleVoiceRecording, clearVoice,
-            renderCategoryChips, toggleCustomCategoryCreator, selectNewCatColor, selectNewCatIcon, saveNewCustomCategory, setStatusFilter, onDateRangeFilterChange, cycleNearMeFilter,
+            selectCategoryByIndex, renderCategoryChips, toggleCustomCategoryCreator, selectNewCatColor, selectNewCatIcon, saveNewCustomCategory, setStatusFilter, onDateRangeFilterChange, cycleNearMeFilter,
             toggleMapBoundsFilter, setTopCategoryFilter, setTagFilter, toggleSmartRouteSort, toggleRoundTrip, openOptimizedRouteInGoogleMaps,
             setQuickPersianDate, toggleCardMenu, togglePinTask, toggleArchiveTask, duplicateTask, deleteTaskWithUndo, executeUndoDelete,
             toggleTaskComplete, confirmCompleteTaskWithReport, closeCompleteReportModal, exportTaskIcs, onCardDragStart, onCardDrop,
@@ -1196,9 +1303,15 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
-            if (safeGet(THEME_KEY)==='dark') document.documentElement.classList.add('dark');
+            initPwaAssets();
+            if (safeGet(THEME_KEY)==='dark') {
+                document.documentElement.classList.add('dark');
+                const lbl = document.getElementById('themeMenuLabel');
+                if (lbl) lbl.textContent = 'تیره';
+            }
             if (safeGet(FONT_KEY)==='large') document.documentElement.classList.add('font-large');
             if (safeGet(PIN_KEY)) { document.getElementById('pinLockOverlay').classList.remove('hidden'); document.getElementById('pinLockOverlay').classList.add('flex'); }
+            updateNotifBellUI();
             loadLocalState(); initMap(); renderResidenceMarker(); renderHeader(); renderTasks(); initCloudSync();
         });
     </script>
