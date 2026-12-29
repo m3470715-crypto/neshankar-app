@@ -565,7 +565,7 @@
                 }, () => updateSyncBadge(false, 'خطای همگام‌سازی'));
                 onSnapshot(collection(db,'artifacts',appId,'users',currentUser.uid,'personal_tasks'), snap => {
                     const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
-                    if (remote.length) {
+                    {
                         const lm = new Map(appState.personalTasks.map(t => [t.id, t]));
                         appState.personalTasks = remote.map(rt => (recentlyModifiedTaskIds.has(rt.id) && lm.has(rt.id)) ? lm.get(rt.id) : rt);
                         saveLocalState(); renderTasks();
@@ -577,7 +577,7 @@
                 }, () => {});
                 onSnapshot(collection(db,'artifacts',appId,'public','data','shared_tasks'), snap => {
                     const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
-                    if (remote.length) {
+                    {
                         const lm = new Map(appState.sharedTasks.map(t => [t.id, t]));
                         appState.sharedTasks = remote.map(rt => (recentlyModifiedTaskIds.has(rt.id) && lm.has(rt.id)) ? lm.get(rt.id) : rt);
                         saveLocalState(); renderTasks();
@@ -766,7 +766,7 @@
                         <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${p.badgeClass}">${p.label}</span>
                     </div>
                     <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
-                        <div class="flex items-center gap-1">${t.lat?`<button type="button" onclick="openNavModal('${t.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">مسیریابی</button>`:''}<button type="button" onclick="shareTaskDetails('${t.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold">اشتراک</button></div>
+                        <div class="flex items-center gap-1">${t.lat?`<button type="button" onclick="openNavModal('${t.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">مسیریابی</button>`:''}<button type="button" onclick="openTaskModal('${t.id}')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-[11px] font-bold"><i class="fa-solid fa-pen ml-0.5 text-[10px]"></i>ویرایش</button><button type="button" onclick="shareTaskDetails('${t.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold">اشتراک</button></div>
                         <button type="button" onclick="toggleCardMenu('${t.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold"><i class="fa-solid fa-ellipsis"></i></button>
                     </div>
                     ${menuOpen?`<div class="grid grid-cols-3 gap-1 pt-1 text-[10px] font-bold"><button type="button" onclick="openTaskModal('${t.id}')" class="py-1.5 rounded-lg bg-amber-50 text-amber-800">ویرایش</button><button type="button" onclick="togglePinTask('${t.id}')" class="py-1.5 rounded-lg bg-slate-100 text-slate-700">${t.pinned?'لغو سنجاق':'سنجاق'}</button><button type="button" onclick="duplicateTask('${t.id}')" class="py-1.5 rounded-lg bg-blue-50 text-blue-700">تکثیر</button><button type="button" onclick="exportTaskIcs('${t.id}')" class="py-1.5 rounded-lg bg-sky-50 text-sky-700">.ics</button><button type="button" onclick="toggleArchiveTask('${t.id}')" class="py-1.5 rounded-lg bg-indigo-50 text-indigo-700">${t.archived?'بازیابی':'آرشیو'}</button><button type="button" onclick="deleteTaskWithUndo('${t.id}')" class="py-1.5 rounded-lg bg-red-50 text-red-600">حذف</button></div>`:''}
@@ -784,6 +784,14 @@
                 if (!t.lat || !t.lng) return;
                 const bg = t.isQuickPin ? '#c026d3' : (t.completed ? '#10b981' : (pinColorMode === 'category' ? getCatMeta(t.category).palette.hex : (t.priority === 'urgent' ? '#e11d48' : '#2563eb')));
                 const m = L.marker([t.lat, t.lng], { draggable: pinDragUnlocked, icon: L.divIcon({ html: `<div class="w-8 h-8 rounded-2xl text-white border-2 border-white shadow-lg flex items-center justify-center text-xs" style="background:${bg}">${t.completed?'<i class="fa-solid fa-check"></i>':(t._routeOrder?toFa(t._routeOrder):'<i class="fa-solid fa-location-dot"></i>')}</div>`, className: '', iconSize: [32,32], iconAnchor: [16,32] }) });
+                m.bindPopup(`<div class="text-xs space-y-2 min-w-[190px]">
+                    <div class="font-bold text-slate-800">${esc(t.title)}</div>
+                    ${t.address ? `<div class="text-[11px] text-slate-500">${esc(t.address)}</div>` : ''}
+                    <div class="flex items-center gap-1.5 pt-1">
+                        <button type="button" onclick="openTaskModal('${t.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] transition"><i class="fa-solid fa-pen ml-1"></i>ویرایش</button>
+                        <button type="button" onclick="openNavModal('${t.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] transition"><i class="fa-solid fa-diamond-turn-right ml-1"></i>مسیریابی</button>
+                    </div>
+                </div>`);
                 m.on('click', () => showRoadEtaToTask(t));
                 m.on('dragend', ev => { const p = ev.target.getLatLng(); t.lat = p.lat; t.lng = p.lng; lockTaskTemporarily(t.id); fetchReverseAddress(p.lat, p.lng, t); showToast('موقعیت و آدرس به‌روزرسانی شد.'); });
                 (useCluster ? clusterLayer : markersLayer).addLayer(m); taskMarkersMap[t.id] = m;
@@ -1006,7 +1014,7 @@
         function switchMobileTab(t) { const lp = document.getElementById('listPanel'), mp = document.getElementById('mapPanel'); if (t==='list') { lp.classList.remove('hidden'); lp.classList.add('flex'); mp.classList.add('hidden'); } else { lp.classList.add('hidden'); lp.classList.remove('flex'); mp.classList.remove('hidden'); setTimeout(()=>map?.invalidateSize(),100); } }
         function locateUserOnMap() { navigator.geolocation?.getCurrentPosition(p => { userLocation = { lat: p.coords.latitude, lng: p.coords.longitude }; if (userLocationMarker) map.removeLayer(userLocationMarker); userLocationMarker = L.circleMarker([userLocation.lat, userLocation.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).addTo(map); map.flyTo([userLocation.lat, userLocation.lng], 15); }); }
         function fitAllMarkers() { const pts = getTasksForCurrentList().filter(t=>t.lat&&t.lng).map(t=>[t.lat,t.lng]); if (appState.residence) pts.push([appState.residence.lat, appState.residence.lng]); if (pts.length>1) map.fitBounds(L.latLngBounds(pts), { padding: [50,50] }); else if (pts.length===1) map.setView(pts[0], 14); }
-        function focusTaskOnMap(id) { const t = getAllActiveTasks().find(x=>x.id===id); if (!t||!t.lat) return; if (window.innerWidth<1024) switchMobileTab('map'); map.flyTo([t.lat, t.lng], 15); showRoadEtaToTask(t); }
+        function focusTaskOnMap(id) { const t = getAllActiveTasks().find(x=>x.id===id); if (!t||!t.lat) return; if (window.innerWidth<1024) switchMobileTab('map'); map.flyTo([t.lat, t.lng], 15); setTimeout(() => { taskMarkersMap[id]?.openPopup(); }, 350); showRoadEtaToTask(t); }
         function openNavModal(id) { const t = getAllActiveTasks().find(x=>x.id===id); if (!t||!t.lat) return; const lat = Number(t.lat).toFixed(6), lng = Number(t.lng).toFixed(6); document.getElementById('navTaskTitle').textContent = t.title; document.getElementById('navCoordsText').textContent = `${lat}, ${lng}`; document.getElementById('navNeshan').href = `https://nshn.ir/?lat=${lat}&lng=${lng}`; document.getElementById('navBalad').href = `https://balad.ir/location?latitude=${lat}&longitude=${lng}&zoom=16`; document.getElementById('navGoogle').href = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`; document.getElementById('navWaze').href = `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`; document.getElementById('navModal').classList.remove('hidden'); document.getElementById('navModal').classList.add('flex'); }
         function closeNavModal() { document.getElementById('navModal').classList.add('hidden'); document.getElementById('navModal').classList.remove('flex'); }
         function copyNavCoords() { navigator.clipboard?.writeText(document.getElementById('navCoordsText').textContent); showToast('کپی شد.'); }
