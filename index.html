@@ -407,6 +407,7 @@
             return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
         }
         const recentlyModifiedTaskIds = new Set();
+        const deletedTaskIds = new Set();
         function lockTaskTemporarily(id) {
             if (!id) return;
             recentlyModifiedTaskIds.add(id);
@@ -460,7 +461,7 @@
 
         const toFa = (n) => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
         const normDigits = (s) => String(s || '').trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
         function getTodayFa(offset = 0) {
             try {
@@ -470,6 +471,7 @@
             } catch {}
             return '1405/09/25';
         }
+        { const [iy, im] = normDigits(getTodayFa()).split('/').map(Number); if (iy && im) { monthCalYear = iy; monthCalMonth = im; } }
         // تقویم جلالی دقیق و سال کبیسه (فاز ۳)
         function isJalaliLeapYear(jy) {
             const breaks = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
@@ -495,9 +497,19 @@
             const parts = normDigits(dateStr || getTodayFa()).split('/').map(Number);
             if (parts.length !== 3 || parts.some(isNaN)) return getTodayFa();
             let [y, m, d] = parts;
-            if (repeatType === 'روزانه') d += 1; else if (repeatType === 'هفتگی') d += 7; else if (repeatType === 'ماهانه') m += 1;
-            const md = getJalaliMonthDays(y, m);
-            if (d > md) { d -= md; m += 1; } if (m > 12) { m -= 12; y += 1; }
+            if (repeatType === 'ماهانه') {
+                m += 1;
+                if (m > 12) { m = 1; y += 1; }
+                d = Math.min(d, getJalaliMonthDays(y, m));
+            } else {
+                if (repeatType === 'روزانه') d += 1;
+                else if (repeatType === 'هفتگی') d += 7;
+                while (d > getJalaliMonthDays(y, m)) {
+                    d -= getJalaliMonthDays(y, m);
+                    m += 1;
+                    if (m > 12) { m = 1; y += 1; }
+                }
+            }
             return `${y}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`;
         }
 
@@ -524,19 +536,49 @@
         function isTaskOverdue(t) { return !!(t && !t.completed && !t.archived && t.date && normDigits(t.date) < getTodayFa()); }
         function extractRegion(t) { return (t.address || '').split(/[،,\-]+/).map(s => s.trim()).filter(Boolean).slice(0,2).join('، ') || ''; }
 
-        // همگام‌سازی آنلاین واقعی با Firestore (فاز ۱)
+        // همگام‌سازی آنلاین واقعی با Firestore + منطق Merge
+        function mergeRemoteTasks(localArr, remoteArr) {
+            const localMap = new Map(localArr.map(t => [t.id, t]));
+            const merged = [];
+            const seen = new Set();
+            for (const rt of remoteArr) {
+                if (deletedTaskIds.has(rt.id)) continue;
+                seen.add(rt.id);
+                const lt = localMap.get(rt.id);
+                if (lt && (recentlyModifiedTaskIds.has(rt.id) || ((lt.updatedAtMs || 0) > (rt.updatedAtMs || 0)))) {
+                    merged.push(lt);
+                } else {
+                    merged.push(rt);
+                }
+            }
+            for (const lt of localArr) {
+                if (!seen.has(lt.id) && !deletedTaskIds.has(lt.id)) {
+                    merged.push(lt);
+                    if (lt._unsynced) persistTaskToCloud(lt);
+                }
+            }
+            return merged;
+        }
         async function syncUserProfileToCloud() {
             if (!db || !currentUser || !cloudConnected) return;
             try { await setDoc(doc(db,'artifacts',appId,'users',currentUser.uid,'profile','settings'), { displayName: appState.displayName, residence: appState.residence, categories: getAllCats(), joinedListIds: appState.joinedListIds, savedPlaces: appState.savedPlaces, templates: appState.templates, updatedAt: Date.now() }, { merge: true }); } catch {}
         }
         async function persistTaskToCloud(task) {
-            if (!db || !currentUser || !cloudConnected || !task) return;
+            if (!task) return;
+            if (!db || !currentUser || !cloudConnected) { task._unsynced = true; return; }
             const isShared = getVisibleLists().find(l => l.id === task.listId)?.type === 'shared';
             const ref = isShared ? doc(db,'artifacts',appId,'public','data','shared_tasks',task.id) : doc(db,'artifacts',appId,'users',currentUser.uid,'personal_tasks',task.id);
-            try { await setDoc(ref, { ...task, updatedAtMs: Date.now() }, { merge: true }); } catch {}
+            try {
+                const payload = { ...task, updatedAtMs: Date.now() };
+                delete payload._unsynced;
+                await setDoc(ref, payload, { merge: true });
+                delete task._unsynced;
+            } catch { task._unsynced = true; }
         }
         async function deleteTaskFromCloud(task) {
-            if (!db || !currentUser || !cloudConnected || !task) return;
+            if (!task) return;
+            deletedTaskIds.add(task.id);
+            if (!db || !currentUser || !cloudConnected) return;
             const isShared = getVisibleLists().find(l => l.id === task.listId)?.type === 'shared';
             const ref = isShared ? doc(db,'artifacts',appId,'public','data','shared_tasks',task.id) : doc(db,'artifacts',appId,'users',currentUser.uid,'personal_tasks',task.id);
             try { await deleteDoc(ref); } catch {}
@@ -544,7 +586,8 @@
         async function syncAccountSnapshotToCloud() {
             if (!db || !currentUser || !cloudConnected || !appState.currentUsername) return;
             const acc = JSON.parse(safeGet(ACCOUNTS_KEY) || '{}')[appState.currentUsername]; if (!acc) return;
-            try { await setDoc(doc(db,'artifacts',appId,'public','data','user_accounts',appState.currentUsername), { username: appState.currentUsername, passwordHash: acc.passwordHash, salt: acc.salt || '', displayName: appState.displayName, residence: appState.residence, categories: getAllCats(), joinedListIds: appState.joinedListIds, updatedAt: Date.now() }, { merge: true }); } catch {}
+            const lightPersonalTasks = appState.personalTasks.map(({ photo, voice, ...rest }) => rest);
+            try { await setDoc(doc(db,'artifacts',appId,'public','data','user_accounts',appState.currentUsername), { username: appState.currentUsername, passwordHash: acc.passwordHash, salt: acc.salt || '', displayName: appState.displayName, residence: appState.residence, categories: getAllCats(), joinedListIds: appState.joinedListIds, personalTasksJson: JSON.stringify(lightPersonalTasks), updatedAt: Date.now() }, { merge: true }); } catch {}
         }
         async function initCloudSync() {
             if (!navigator.onLine) { cloudConnected = false; updateSyncBadge(false, 'آفلاین (ذخیره موقت)'); return; }
@@ -565,11 +608,8 @@
                 }, () => updateSyncBadge(false, 'خطای همگام‌سازی'));
                 onSnapshot(collection(db,'artifacts',appId,'users',currentUser.uid,'personal_tasks'), snap => {
                     const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
-                    {
-                        const lm = new Map(appState.personalTasks.map(t => [t.id, t]));
-                        appState.personalTasks = remote.map(rt => (recentlyModifiedTaskIds.has(rt.id) && lm.has(rt.id)) ? lm.get(rt.id) : rt);
-                        saveLocalState(); renderTasks();
-                    }
+                    appState.personalTasks = mergeRemoteTasks(appState.personalTasks, remote);
+                    saveLocalState(); renderTasks();
                 }, () => {});
                 onSnapshot(collection(db,'artifacts',appId,'public','data','shared_lists'), snap => {
                     const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
@@ -577,11 +617,8 @@
                 }, () => {});
                 onSnapshot(collection(db,'artifacts',appId,'public','data','shared_tasks'), snap => {
                     const remote = []; snap.forEach(d => remote.push({ ...d.data(), id: d.id }));
-                    {
-                        const lm = new Map(appState.sharedTasks.map(t => [t.id, t]));
-                        appState.sharedTasks = remote.map(rt => (recentlyModifiedTaskIds.has(rt.id) && lm.has(rt.id)) ? lm.get(rt.id) : rt);
-                        saveLocalState(); renderTasks();
-                    }
+                    appState.sharedTasks = mergeRemoteTasks(appState.sharedTasks, remote);
+                    saveLocalState(); renderTasks();
                 }, () => {});
             } catch { cloudConnected = false; updateSyncBadge(false, 'آفلاین (ذخیره موقت)'); }
         }
@@ -719,8 +756,37 @@
             window.open(`https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${dest}${wp?`&waypoints=${encodeURIComponent(wp)}`:''}&travelmode=driving`, '_blank');
         }
 
+        function populateFilterDropdowns() {
+            const listTasks = getTasksForCurrentList();
+            const catSel = document.getElementById('topCategorySelect');
+            if (catSel) {
+                catSel.innerHTML = '<option value="">همه دسته‌ها</option>' + getAllCats().map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+                catSel.value = selectedTopCategoryFilter;
+            }
+            const tagSel = document.getElementById('tagFilterSelect');
+            if (tagSel) {
+                const tags = [...new Set(listTasks.flatMap(t => Array.isArray(t.tags) ? t.tags : []).filter(Boolean))];
+                tagSel.innerHTML = '<option value="">همه تگ‌ها</option>' + tags.map(tg => `<option value="${esc(tg)}">${esc(tg)}</option>`).join('');
+                tagSel.value = selectedTagFilter;
+            }
+            const regSel = document.getElementById('dynamicSortValueSelect');
+            if (regSel) {
+                const curReg = regSel.value;
+                const regs = [...new Set(listTasks.map(extractRegion).filter(Boolean))];
+                regSel.innerHTML = '<option value="">همه مناطق</option>' + regs.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+                if (regs.includes(curReg)) regSel.value = curReg;
+            }
+        }
+        function populatePeopleDatalist() {
+            const dl = document.getElementById('savedPeopleDatalist'); if (!dl) return;
+            const people = [...new Set(getAllActiveTasks().map(t => (t.person || '').trim()).filter(Boolean))];
+            dl.innerHTML = people.map(p => `<option value="${esc(p)}"></option>`).join('');
+        }
+
         function renderTasks() {
+            populateFilterDropdowns();
             const container = document.getElementById('taskListContainer'), q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase(), td = getTodayFa();
+            const selectedRegion = document.getElementById('dynamicSortValueSelect')?.value || '';
             const allList = getTasksForCurrentList(), active = allList.filter(t => !t.archived);
             // فاز ۴: هماهنگ‌سازی دقیق برچسب نوار پیشرفت با فیلتر فعلی
             const progScope = dateRangeFilter === 'today' ? active.filter(t => normDigits(t.date) === td) : active;
@@ -741,6 +807,7 @@
                 if (currentStatusFilter === 'inbox' && t.lat && t.lng) return false;
                 if (selectedTopCategoryFilter && t.category !== selectedTopCategoryFilter) return false;
                 if (selectedTagFilter && !(t.tags||[]).includes(selectedTagFilter)) return false;
+                if (selectedRegion && extractRegion(t) !== selectedRegion) return false;
                 if (dateRangeFilter === 'today' && normDigits(t.date) !== td) return false;
                 if (dateRangeFilter === 'week' && (!t.date || normDigits(t.date) < td || normDigits(t.date) > getTodayFa(7))) return false;
                 if ((dateRangeFilter === 'single' || dateRangeFilter === 'range')) {
@@ -785,12 +852,15 @@
 
         function renderMapMarkers(tasks, routePoints) {
             if (!markersLayer || !routePolylineLayer || !clusterLayer) return;
-            markersLayer.clearLayers(); clusterLayer.clearLayers(); routePolylineLayer.clearLayers();
+            markersLayer.clearLayers(); clusterLayer.clearLayers(); routePolylineLayer.clearLayers(); geofenceLayer?.clearLayers();
             if (map.hasLayer(clusterLayer)) map.removeLayer(clusterLayer); if (useCluster) map.addLayer(clusterLayer);
             taskMarkersMap = {};
             if (routePoints.length >= 2) L.polyline(routePoints, { color: '#2563eb', weight: 4, dashArray: '8 8' }).addTo(routePolylineLayer);
             tasks.forEach(t => {
                 if (!t.lat || !t.lng) return;
+                if (!t.completed && Number(t.geofence) > 0 && geofenceLayer) {
+                    L.circle([t.lat, t.lng], { radius: Number(t.geofence), color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.12, weight: 1.5 }).addTo(geofenceLayer);
+                }
                 const bg = t.isQuickPin ? '#c026d3' : (t.completed ? '#10b981' : (pinColorMode === 'category' ? getCatMeta(t.category).palette.hex : (t.priority === 'urgent' ? '#e11d48' : '#2563eb')));
                 const m = L.marker([t.lat, t.lng], { draggable: pinDragUnlocked, icon: L.divIcon({ html: `<div class="w-8 h-8 rounded-2xl text-white border-2 border-white shadow-lg flex items-center justify-center text-xs" style="background:${bg}">${t.completed?'<i class="fa-solid fa-check"></i>':(t._routeOrder?toFa(t._routeOrder):'<i class="fa-solid fa-location-dot"></i>')}</div>`, className: '', iconSize: [32,32], iconAnchor: [16,32] }) });
                 m.bindPopup(`<div class="text-xs space-y-2 min-w-[190px]">
@@ -871,7 +941,7 @@
         function toggleArchiveTask(id) { const t = getCurrentPool().find(x => x.id === id); if (t) { t.archived = !t.archived; saveLocalState(); persistTaskToCloud(t); renderTasks(); } }
         function duplicateTask(id) { const p = getCurrentPool(), t = p.find(x => x.id === id); if (!t) return; const nt = { ...JSON.parse(JSON.stringify(t)), id: 't_'+Date.now(), title: t.title+' (کپی)', completed: false }; p.unshift(nt); saveLocalState(); persistTaskToCloud(nt); renderTasks(); }
         function deleteTaskWithUndo(id) { const p = getCurrentPool(), i = p.findIndex(x => x.id === id); if (i < 0) return; const [rem] = p.splice(i,1); undoBuffer = { task: rem, type: getCurrentList().type }; saveLocalState(); deleteTaskFromCloud(rem); renderTasks(); document.getElementById('toastUndoBtn').classList.remove('hidden'); showToast('کار حذف شد.', 'info', 5000); clearTimeout(undoTimer); undoTimer = setTimeout(() => { undoBuffer = null; document.getElementById('toastUndoBtn').classList.add('hidden'); }, 5000); }
-        function executeUndoDelete() { if (!undoBuffer) return; (undoBuffer.type==='shared'?appState.sharedTasks:appState.personalTasks).unshift(undoBuffer.task); persistTaskToCloud(undoBuffer.task); undoBuffer = null; document.getElementById('toastUndoBtn').classList.add('hidden'); saveLocalState(); renderTasks(); }
+        function executeUndoDelete() { if (!undoBuffer) return; deletedTaskIds.delete(undoBuffer.task.id); (undoBuffer.type==='shared'?appState.sharedTasks:appState.personalTasks).unshift(undoBuffer.task); persistTaskToCloud(undoBuffer.task); undoBuffer = null; document.getElementById('toastUndoBtn').classList.add('hidden'); saveLocalState(); renderTasks(); }
         function toggleTaskComplete(id) { const t = getCurrentPool().find(x => x.id === id); if (!t) return; if (!t.completed) { pendingCompleteTaskId = id; document.getElementById('completeReportInput').value = ''; document.getElementById('completeReportModal').classList.remove('hidden'); document.getElementById('completeReportModal').classList.add('flex'); } else { t.completed = false; t.completedAt = null; saveLocalState(); persistTaskToCloud(t); renderTasks(); } }
         function quickCompleteTask(id) { const pool = getCurrentPool(), t = pool.find(x => x.id === id); if (!t) return; t.completed = true; t.completedAt = new Date().toLocaleString('fa-IR'); lockTaskTemporarily(t.id); persistTaskToCloud(t); if (t.repeat && t.repeat !== 'بدون تکرار' && !t.recurrenceSpawned) { t.recurrenceSpawned = true; const nt = { ...t, id: 't_'+(Date.now()+1), date: getNextRecurringDate(t.date, t.repeat), completed: false, completedAt: null, completionReport: '', recurrenceSpawned: false }; pool.unshift(nt); lockTaskTemporarily(nt.id); persistTaskToCloud(nt); } saveLocalState(); renderTasks(); showToast('کار با موفقیت انجام شد.'); }
         function closeCompleteReportModal() { document.getElementById('completeReportModal').classList.add('hidden'); document.getElementById('completeReportModal').classList.remove('flex'); }
@@ -890,7 +960,16 @@
         function toggleTaskMoreOptions() { document.getElementById('taskMoreOptionsBox').classList.toggle('hidden'); document.getElementById('moreOptionsChevron').classList.toggle('rotate-180'); }
         function openTaskModal(id = null, lat = null, lng = null, isQuick = false) {
             document.getElementById('taskForm').reset(); tempSubtasks = []; tempPhotoBase64 = null; tempVoiceBase64 = null;
-            document.getElementById('taskMoreOptionsBox').classList.add('hidden'); document.getElementById('taskIsQuickPin').value = isQuick?'true':'false';
+            document.getElementById('taskMoreOptionsBox').classList.add('hidden');
+            document.getElementById('moreOptionsChevron')?.classList.remove('rotate-180');
+            document.getElementById('taskIsQuickPin').value = isQuick?'true':'false';
+            document.getElementById('photoPreviewContainer').classList.add('hidden');
+            document.getElementById('photoPreviewImg').src = '';
+            document.getElementById('voicePlayerContainer').classList.add('hidden');
+            document.getElementById('voiceAudioPreview').src = '';
+            document.getElementById('voiceStatusText').textContent = 'بدون ویس';
+            document.getElementById('taskHistoryMeta').classList.add('hidden');
+            populatePeopleDatalist();
             if (id) {
                 const t = getAllActiveTasks().find(x => x.id === id); if (!t) return;
                 document.getElementById('taskId').value = t.id; document.getElementById('taskLat').value = t.lat||''; document.getElementById('taskLng').value = t.lng||'';
@@ -899,6 +978,8 @@
                 document.getElementById('taskRepeat').value = t.repeat||'بدون تکرار'; document.getElementById('taskGeofence').value = String(t.geofence||0);
                 document.getElementById('taskPerson').value = t.person||''; document.getElementById('taskPhone').value = t.phone||''; document.getElementById('taskTags').value = (t.tags||[]).join('، ');
                 tempSubtasks = JSON.parse(JSON.stringify(t.subtasks||[])); renderCategoryChips(t.category||'عمومی');
+                if (t.photo) { document.getElementById('photoPreviewImg').src = t.photo; document.getElementById('photoPreviewContainer').classList.remove('hidden'); }
+                if (t.voice) { document.getElementById('voiceAudioPreview').src = t.voice; document.getElementById('voicePlayerContainer').classList.remove('hidden'); document.getElementById('voiceStatusText').textContent = 'ویس ذخیره شده'; }
                 const hm = document.getElementById('taskHistoryMeta'); hm.innerHTML = `ایجاد: ${esc(t.createdAt||'—')} | ویرایش: ${esc(t.updatedAt||'—')}`; hm.classList.remove('hidden');
             } else {
                 const c = map ? map.getCenter() : TEHRAN_CENTER;
@@ -919,7 +1000,7 @@
                 repeat: document.getElementById('taskRepeat').value, geofence: parseInt(document.getElementById('taskGeofence').value,10)||0, person: document.getElementById('taskPerson').value.trim(),
                 phone: document.getElementById('taskPhone').value.trim(), tags: document.getElementById('taskTags').value.split(/[،,\s]+/).filter(Boolean), subtasks: tempSubtasks,
                 isQuickPin: document.getElementById('taskIsQuickPin').value==='true', photo: tempPhotoBase64??(ex?.photo||null), voice: tempVoiceBase64??(ex?.voice||null),
-                completed: ex?.completed||false, pinned: ex?.pinned||false, archived: ex?.archived||false, createdAt: ex?.createdAt||now, updatedAt: now
+                completed: ex?.completed||false, pinned: ex?.pinned||false, archived: ex?.archived||false, createdAt: ex?.createdAt||now, updatedAt: now, updatedAtMs: Date.now()
             };
             if (ex) pool[pool.indexOf(ex)] = obj; else pool.unshift(obj);
             lockTaskTemporarily(obj.id); saveLocalState(); persistTaskToCloud(obj); syncAccountSnapshotToCloud(); closeTaskModal(); renderTasks(); showToast('ذخیره شد.');
@@ -929,21 +1010,30 @@
         function startPickTaskLocationFromModal() { closeTaskModal(); isPickingTaskLocation = true; document.getElementById('pickTaskLocBanner').classList.remove('hidden'); }
         function cancelPickTaskLocationMode() { isPickingTaskLocation = false; document.getElementById('pickTaskLocBanner').classList.add('hidden'); }
         function addTempSubtask() { const inp = document.getElementById('newSubtaskInput'); if (!inp.value.trim()) return; tempSubtasks.push({ text: inp.value.trim(), done: false }); inp.value = ''; renderTempSubtasks(); }
-        function renderTempSubtasks() { document.getElementById('tempSubtasksList').innerHTML = tempSubtasks.map((s,i) => `<div class="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border"><label class="flex items-center gap-1.5"><input type="checkbox" ${s.done?'checked':''} onchange="tempSubtasks[${i}].done=this.checked"><span>${esc(s.text)}</span></label><button type="button" onclick="tempSubtasks.splice(${i},1); renderTempSubtasks();" class="text-red-500"><i class="fa-solid fa-xmark"></i></button></div>`).join(''); }
+        function toggleTempSubtask(i, checked) { if (tempSubtasks[i]) tempSubtasks[i].done = !!checked; }
+        function removeTempSubtask(i) { tempSubtasks.splice(i, 1); renderTempSubtasks(); }
+        function renderTempSubtasks() { document.getElementById('tempSubtasksList').innerHTML = tempSubtasks.map((s,i) => `<div class="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border"><label class="flex items-center gap-1.5"><input type="checkbox" ${s.done?'checked':''} onchange="toggleTempSubtask(${i}, this.checked)"><span>${esc(s.text)}</span></label><button type="button" onclick="removeTempSubtask(${i})" class="text-red-500"><i class="fa-solid fa-xmark"></i></button></div>`).join(''); }
         function autoFillPhoneByPerson(name) { const f = getAllActiveTasks().find(t => t.person === name && t.phone); if (f && !document.getElementById('taskPhone').value) document.getElementById('taskPhone').value = f.phone; }
         function renderCategoryChips(sel) { document.getElementById('taskCategory').value = sel; document.getElementById('categoryChipsContainer').innerHTML = getAllCats().map(c => `<button type="button" onclick="renderCategoryChips('${esc(c.name)}')" class="px-2.5 py-1 rounded-xl border text-xs font-bold ${c.name===sel?(CATEGORY_PALETTE[c.color]?.active||''):(CATEGORY_PALETTE[c.color]?.chip||'')}">${esc(c.name)}</button>`).join(''); }
         function toggleCustomCategoryCreator() { const b = document.getElementById('customCategoryCreatorBox'); b.classList.toggle('hidden'); if (!b.classList.contains('hidden')) renderCustomCategoryPickers(); }
-        function renderCustomCategoryPickers() { document.getElementById('customCategoryColorPicker').innerHTML = Object.entries(CATEGORY_PALETTE).map(([k,v]) => `<button type="button" onclick="selectedNewCatColor='${k}'; renderCustomCategoryPickers();" class="w-6 h-6 rounded-full ${v.dot} ${k===selectedNewCatColor?'ring-2 ring-indigo-600':''}"></button>`).join(''); document.getElementById('customCategoryIconPicker').innerHTML = CATEGORY_ICONS.map(ic => `<button type="button" onclick="selectedNewCatIcon='${ic}'; renderCustomCategoryPickers();" class="w-7 h-7 rounded-lg border ${ic===selectedNewCatIcon?'bg-indigo-600 text-white':'bg-slate-50'}"><i class="fa-solid ${ic}"></i></button>`).join(''); }
+        function selectNewCatColor(k) { selectedNewCatColor = k; renderCustomCategoryPickers(); }
+        function selectNewCatIcon(ic) { selectedNewCatIcon = ic; renderCustomCategoryPickers(); }
+        function renderCustomCategoryPickers() { document.getElementById('customCategoryColorPicker').innerHTML = Object.entries(CATEGORY_PALETTE).map(([k,v]) => `<button type="button" onclick="selectNewCatColor('${k}')" class="w-6 h-6 rounded-full ${v.dot} ${k===selectedNewCatColor?'ring-2 ring-indigo-600':''}"></button>`).join(''); document.getElementById('customCategoryIconPicker').innerHTML = CATEGORY_ICONS.map(ic => `<button type="button" onclick="selectNewCatIcon('${ic}')" class="w-7 h-7 rounded-lg border ${ic===selectedNewCatIcon?'bg-indigo-600 text-white':'bg-slate-50'}"><i class="fa-solid ${ic}"></i></button>`).join(''); }
         function saveNewCustomCategory() { const n = document.getElementById('newCategoryNameInput').value.trim(); if (!n) return; appState.categories = [...getAllCats(), { name: n, color: selectedNewCatColor, icon: selectedNewCatIcon }]; saveLocalState(); syncUserProfileToCloud(); renderCategoryChips(n); toggleCustomCategoryCreator(); }
         function setQuickPersianDate(off) { document.getElementById('taskDate').value = getTodayFa(off); }
         function clearPhoto() { tempPhotoBase64 = null; document.getElementById('photoPreviewContainer').classList.add('hidden'); }
         async function toggleVoiceRecording() {
             const btn = document.getElementById('recordVoiceBtn');
-            if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.textContent = 'ضبط'; return; }
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = []; mediaRecorder = new MediaRecorder(stream);
-            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-            mediaRecorder.onstop = () => { const r = new FileReader(); r.onloadend = () => { tempVoiceBase64 = r.result; document.getElementById('voiceAudioPreview').src = tempVoiceBase64; document.getElementById('voicePlayerContainer').classList.remove('hidden'); }; r.readAsDataURL(new Blob(audioChunks, { type: 'audio/webm' })); stream.getTracks().forEach(t=>t.stop()); };
-            mediaRecorder.start(); btn.textContent = 'توقف';
+            try {
+                if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); btn.textContent = 'ضبط'; return; }
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = []; mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = () => { const r = new FileReader(); r.onloadend = () => { tempVoiceBase64 = r.result; document.getElementById('voiceAudioPreview').src = tempVoiceBase64; document.getElementById('voicePlayerContainer').classList.remove('hidden'); document.getElementById('voiceStatusText').textContent = 'ویس ضبط شد'; }; r.readAsDataURL(new Blob(audioChunks, { type: 'audio/webm' })); stream.getTracks().forEach(t=>t.stop()); };
+                mediaRecorder.start(); btn.textContent = 'توقف'; document.getElementById('voiceStatusText').textContent = 'در حال ضبط...';
+            } catch {
+                showToast('دسترسی به میکروفون امکان‌پذیر نیست (مجوز یا HTTPS را بررسی کنید).', 'error', 3500);
+                if (btn) btn.textContent = 'ضبط';
+            }
         }
         function clearVoice() { tempVoiceBase64 = null; document.getElementById('voicePlayerContainer').classList.add('hidden'); }
         function useCurrentLocationForTask() { navigator.geolocation?.getCurrentPosition(p => { document.getElementById('taskLat').value = p.coords.latitude; document.getElementById('taskLng').value = p.coords.longitude; fetchReverseAddress(p.coords.latitude, p.coords.longitude); }); }
@@ -957,13 +1047,17 @@
         function openQuickImportModal() { document.getElementById('quickImportModal').classList.remove('hidden'); document.getElementById('quickImportModal').classList.add('flex'); }
         function closeQuickImportModal() { document.getElementById('quickImportModal').classList.add('hidden'); document.getElementById('quickImportModal').classList.remove('flex'); }
         function executeQuickImport() { const lines = document.getElementById('quickImportTextarea').value.split('\n').map(s=>s.trim()).filter(Boolean), p = getCurrentPool(), now = new Date().toLocaleString('fa-IR'); lines.forEach((title,i) => { const t = { id: 't_'+Date.now()+'_'+i, listId: getCurrentList().id, title, date: getTodayFa(), priority: 'normal', category: 'عمومی', completed: false, createdAt: now, updatedAt: now }; p.unshift(t); persistTaskToCloud(t); }); document.getElementById('quickImportTextarea').value = ''; saveLocalState(); closeQuickImportModal(); renderTasks(); showToast(`${toFa(lines.length)} کار اضافه شد.`); }
-        function openSavedPlacesModal() { document.getElementById('savedResLabel').textContent = appState.residence ? appState.residence.label : 'تنظیم نشده'; document.getElementById('savedPlacesList').innerHTML = appState.savedPlaces.map((p,i) => `<div class="flex items-center justify-between text-xs bg-slate-50 p-2 rounded-xl"><button type="button" onclick="map.flyTo([${p.lat},${p.lng}],15); closeSavedPlacesModal();" class="font-bold text-blue-700">${esc(p.name)}</button><button type="button" onclick="appState.savedPlaces.splice(${i},1); saveLocalState(); syncUserProfileToCloud(); openSavedPlacesModal();" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div>`).join(''); document.getElementById('savedPlacesModal').classList.remove('hidden'); document.getElementById('savedPlacesModal').classList.add('flex'); }
+        function flyToSavedPlace(lat, lng) { map?.flyTo([lat, lng], 15); closeSavedPlacesModal(); }
+        function deleteSavedPlace(i) { appState.savedPlaces.splice(i, 1); saveLocalState(); syncUserProfileToCloud(); openSavedPlacesModal(); }
+        function openSavedPlacesModal() { document.getElementById('savedResLabel').textContent = appState.residence ? appState.residence.label : 'تنظیم نشده'; document.getElementById('savedPlacesList').innerHTML = appState.savedPlaces.map((p,i) => `<div class="flex items-center justify-between text-xs bg-slate-50 p-2 rounded-xl"><button type="button" onclick="flyToSavedPlace(${p.lat}, ${p.lng})" class="font-bold text-blue-700">${esc(p.name)}</button><button type="button" onclick="deleteSavedPlace(${i})" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div>`).join(''); document.getElementById('savedPlacesModal').classList.remove('hidden'); document.getElementById('savedPlacesModal').classList.add('flex'); }
         function closeSavedPlacesModal() { document.getElementById('savedPlacesModal').classList.add('hidden'); document.getElementById('savedPlacesModal').classList.remove('flex'); }
         function addSavedPlaceFromCenter() { const n = document.getElementById('newSavedPlaceName').value.trim(); if (!n || !map) return; const c = map.getCenter(); appState.savedPlaces.push({ name: n, lat: c.lat, lng: c.lng }); saveLocalState(); syncUserProfileToCloud(); openSavedPlacesModal(); }
         function startPickResidenceOnMap() { closeSavedPlacesModal(); isPickingResidence = true; document.getElementById('pickResidenceBanner').classList.remove('hidden'); }
         function cancelPickResidenceMode() { isPickingResidence = false; document.getElementById('pickResidenceBanner').classList.add('hidden'); }
         function setResidenceFromGPS() { navigator.geolocation?.getCurrentPosition(p => { appState.residence = { lat: p.coords.latitude, lng: p.coords.longitude, label: 'موقعیت فعلی من' }; saveLocalState(); syncUserProfileToCloud(); renderResidenceMarker(); closeSavedPlacesModal(); }); }
-        function openTemplatesModal() { document.getElementById('templatesList').innerHTML = appState.templates.map((tp,i) => `<div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 text-xs"><button type="button" onclick="closeTemplatesModal(); openTaskModal(); document.getElementById('taskTitle').value='${esc(tp.title)}';" class="font-bold text-indigo-700">${esc(tp.title)}</button><button type="button" onclick="appState.templates.splice(${i},1); saveLocalState(); syncUserProfileToCloud(); openTemplatesModal();" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div>`).join(''); document.getElementById('templatesModal').classList.remove('hidden'); document.getElementById('templatesModal').classList.add('flex'); }
+        function useTemplate(i) { const tp = appState.templates[i]; if (!tp) return; closeTemplatesModal(); openTaskModal(); document.getElementById('taskTitle').value = tp.title || ''; }
+        function deleteTemplate(i) { appState.templates.splice(i, 1); saveLocalState(); syncUserProfileToCloud(); openTemplatesModal(); }
+        function openTemplatesModal() { document.getElementById('templatesList').innerHTML = appState.templates.map((tp,i) => `<div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 text-xs"><button type="button" onclick="useTemplate(${i})" class="font-bold text-indigo-700">${esc(tp.title)}</button><button type="button" onclick="deleteTemplate(${i})" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div>`).join(''); document.getElementById('templatesModal').classList.remove('hidden'); document.getElementById('templatesModal').classList.add('flex'); }
         function closeTemplatesModal() { document.getElementById('templatesModal').classList.add('hidden'); document.getElementById('templatesModal').classList.remove('flex'); }
         function saveNewTemplate() { const t = document.getElementById('newTemplateTitle').value.trim(); if (!t) return; appState.templates.push({ id: 'tpl_'+Date.now(), title: t }); saveLocalState(); syncUserProfileToCloud(); openTemplatesModal(); }
         function openMorningBriefModal() { const td = getTodayFa(), ts = getTasksForCurrentList().filter(t => !t.completed && !t.archived && normDigits(t.date) === td); document.getElementById('briefModalTitle').textContent = 'خلاصه صبحگاهی امروز'; document.getElementById('briefModalText').textContent = `🌅 برنامه امروز (${toFa(td)})\n• کارهای امروز: ${toFa(ts.length)}\n\n` + ts.map((t,i)=>`${toFa(i+1)}. ${t.title}`).join('\n'); document.getElementById('briefModal').classList.remove('hidden'); document.getElementById('briefModal').classList.add('flex'); }
@@ -1006,7 +1100,18 @@
 
         function openStatsModal() { renderStatsDashboard(); document.getElementById('statsModal').classList.remove('hidden'); document.getElementById('statsModal').classList.add('flex'); }
         function closeStatsModal() { document.getElementById('statsModal').classList.add('hidden'); document.getElementById('statsModal').classList.remove('flex'); }
-        function renderStatsDashboard() { const ts = getTasksForCurrentList(), done = ts.filter(t=>t.completed).length; document.getElementById('statsCardsGrid').innerHTML = `<div class="bg-slate-50 rounded-2xl p-3"><div class="text-[10px]">کل</div><div class="text-xl font-extrabold">${toFa(ts.length)}</div></div><div class="bg-emerald-50 rounded-2xl p-3"><div class="text-[10px]">انجام‌شده</div><div class="text-xl font-extrabold text-emerald-600">${toFa(done)}</div></div><div class="bg-amber-50 rounded-2xl p-3"><div class="text-[10px]">مانده</div><div class="text-xl font-extrabold text-amber-600">${toFa(ts.length-done)}</div></div>`; }
+        function renderStatsDashboard() {
+            const s = normDigits(document.getElementById('statsStartDate')?.value || '');
+            const e = normDigits(document.getElementById('statsEndDate')?.value || '');
+            const ts = getTasksForCurrentList().filter(t => {
+                const td = normDigits(t.date || '');
+                if (s && (!td || td < s)) return false;
+                if (e && (!td || td > e)) return false;
+                return true;
+            });
+            const done = ts.filter(t=>t.completed).length;
+            document.getElementById('statsCardsGrid').innerHTML = `<div class="bg-slate-50 rounded-2xl p-3"><div class="text-[10px]">کل</div><div class="text-xl font-extrabold">${toFa(ts.length)}</div></div><div class="bg-emerald-50 rounded-2xl p-3"><div class="text-[10px]">انجام‌شده</div><div class="text-xl font-extrabold text-emerald-600">${toFa(done)}</div></div><div class="bg-amber-50 rounded-2xl p-3"><div class="text-[10px]">مانده</div><div class="text-xl font-extrabold text-amber-600">${toFa(ts.length-done)}</div></div>`;
+        }
         function exportTasksToExcelCSV() { const h = ['عنوان','وضعیت','تاریخ','شخص','گزارش']; const r = getTasksForCurrentList().map(t=>[t.title,t.completed?'انجام‌شده':'مانده',t.date,t.person,t.completionReport||''].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+[h.join(','),...r].join('\r\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'neshankar-report.csv'; a.click(); }
 
         function setStatusFilter(s) { currentStatusFilter = s; document.querySelectorAll('.status-chip').forEach(b=>b.className=`status-chip px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 ${b.dataset.status===s?'bg-blue-600 text-white':'bg-slate-100 text-slate-600'}`); renderTasks(); }
@@ -1016,7 +1121,19 @@
         function setTopCategoryFilter(v) { selectedTopCategoryFilter = v; renderTasks(); }
         function setTagFilter(v) { selectedTagFilter = v; renderTasks(); }
         function toggleSmartRouteSort() { if (!smartRouteSortEnabled && !appState.residence) return openSavedPlacesModal(); smartRouteSortEnabled = !smartRouteSortEnabled; document.getElementById('smartSortBanner').classList.toggle('hidden', !smartRouteSortEnabled); document.getElementById('smartSortBanner').classList.toggle('flex', smartRouteSortEnabled); renderTasks(); }
-        function renderHeader() { document.getElementById('listSwitcher').innerHTML = getVisibleLists().map(l=>`<option value="${l.id}" ${l.id===appState.activeListId?'selected':''}>${esc(l.name)}</option>`).join(''); document.getElementById('headerResidenceLabel').textContent = appState.residence?appState.residence.label:'تنظیم مبدأ'; document.getElementById('headerUserLabel').textContent = appState.currentUsername?(appState.displayName||appState.currentUsername):'ورود / بکاپ'; }
+        function renderHeader() {
+            const cur = getCurrentList();
+            document.getElementById('listSwitcher').innerHTML = getVisibleLists().map(l=>`<option value="${l.id}" ${l.id===appState.activeListId?'selected':''}>${esc(l.name)}</option>`).join('');
+            const badge = document.getElementById('listTypeBadge');
+            if (badge) badge.innerHTML = cur.type === 'shared' ? '<i class="fa-solid fa-users text-indigo-600 text-[10px]"></i><span>مشترک</span>' : '<i class="fa-solid fa-user text-blue-600 text-[10px]"></i><span>شخصی</span>';
+            const invBtn = document.getElementById('headerInviteCodeBtn'), invTxt = document.getElementById('headerInviteCodeText');
+            if (invBtn && invTxt) {
+                if (cur.type === 'shared' && cur.inviteCode) { invTxt.textContent = cur.inviteCode; invBtn.classList.remove('hidden'); invBtn.classList.add('inline-flex'); }
+                else { invBtn.classList.add('hidden'); invBtn.classList.remove('inline-flex'); }
+            }
+            document.getElementById('headerResidenceLabel').textContent = appState.residence?appState.residence.label:'تنظیم مبدأ';
+            document.getElementById('headerUserLabel').textContent = appState.currentUsername?(appState.displayName||appState.currentUsername):'ورود / بکاپ';
+        }
         function switchList(id) { appState.activeListId = id; saveLocalState(); renderHeader(); renderTasks(); fitAllMarkers(); }
         function toggleHeaderMenu(e) { e.stopPropagation(); document.getElementById('headerMenuDropdown').classList.toggle('hidden'); }
         function closeHeaderMenu() { document.getElementById('headerMenuDropdown').classList.add('hidden'); }
@@ -1036,11 +1153,17 @@
         function createSharedList() { const n = document.getElementById('newListNameInput').value.trim(); if (!n) return; const id = 'shared-'+Date.now(), code = 'NK-'+Math.floor(1000+Math.random()*9000), nl = { id, name: n, type: 'shared', inviteCode: code }; appState.allPublicLists.push(nl); appState.joinedListIds.push(id); appState.activeListId = id; saveLocalState(); if (db&&currentUser&&cloudConnected) { setDoc(doc(db,'artifacts',appId,'public','data','shared_lists',id), nl); syncUserProfileToCloud(); } renderHeader(); openTeamModal(); }
         function joinSharedListByCode() { const c = document.getElementById('joinListCodeInput').value.trim().toUpperCase(), f = appState.allPublicLists.find(l=>(l.inviteCode||'').toUpperCase()===c||l.id.toUpperCase()===c); if (!f) return showToast('کد یافت نشد.', 'error'); if (!appState.joinedListIds.includes(f.id)) appState.joinedListIds.push(f.id); appState.activeListId = f.id; saveLocalState(); syncUserProfileToCloud(); renderHeader(); renderTasks(); closeTeamModal(); }
         function copyCurrentListInviteCode() { const c = getCurrentList().inviteCode; if (c) { navigator.clipboard?.writeText(c); showToast('کد دعوت کپی شد.'); } }
-        async function quickSearchOnMainMap() { const q = document.getElementById('quickMapSearchInput').value.trim(); if (!q) return; const c = extractCoordsFromText(q); if (c) return map.flyTo([c.lat, c.lng], 16); try { const list = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=ir&accept-language=fa&q=${encodeURIComponent(q)}`)).json(); const b = document.getElementById('quickMapSearchResults'); b.innerHTML = list.map(i=>`<button type="button" onclick="map.flyTo([${i.lat},${i.lon}],15); document.getElementById('quickMapSearchResults').classList.add('hidden');" class="w-full text-right p-2 text-xs hover:bg-blue-50">${esc(i.display_name)}</button>`).join(''); b.classList.remove('hidden'); } catch {} }
+        function flyToSearchResult(lat, lng) { map?.flyTo([lat, lng], 15); document.getElementById('quickMapSearchResults')?.classList.add('hidden'); }
+        async function quickSearchOnMainMap() { const q = document.getElementById('quickMapSearchInput').value.trim(); if (!q) return; const c = extractCoordsFromText(q); if (c) return map.flyTo([c.lat, c.lng], 16); try { const list = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=ir&accept-language=fa&q=${encodeURIComponent(q)}`)).json(); const b = document.getElementById('quickMapSearchResults'); b.innerHTML = list.map(i=>`<button type="button" onclick="flyToSearchResult(${i.lat}, ${i.lon})" class="w-full text-right p-2 text-xs hover:bg-blue-50">${esc(i.display_name)}</button>`).join(''); b.classList.remove('hidden'); } catch {} }
         function downloadBackupFile() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(appState,null,2)], { type: 'application/json' })); a.download = 'neshankar-backup.json'; a.click(); }
         function handleRestoreBackupFile(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { appState = { ...appState, ...JSON.parse(ev.target.result) }; saveLocalState(); renderHeader(); renderTasks(); closeAccountModal(); showToast('بازیابی شد.'); } catch {} }; r.readAsText(f); }
         async function requestBrowserNotificationPermission() { if ('Notification' in window) await Notification.requestPermission(); showToast('اعلان‌ها بررسی شدند.'); }
         let toastTimer; function showToast(msg, type = 'success', ms = 2600) { const t = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg; document.getElementById('toastIcon').className = type==='error'?'fa-solid fa-circle-exclamation text-rose-400':(type==='info'?'fa-solid fa-circle-info text-sky-400':'fa-solid fa-circle-check text-emerald-400'); t.classList.remove('opacity-0','translate-y-[-10px]'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.add('opacity-0','translate-y-[-10px]'), ms); }
+
+        document.addEventListener('click', e => {
+            const w = document.getElementById('headerMenuWrapper');
+            if (w && !w.contains(e.target)) closeHeaderMenu();
+        });
 
         window.addEventListener('keydown', e => {
             if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) { if (e.key==='Escape') document.activeElement.blur(); return; }
@@ -1052,20 +1175,20 @@
 
         Object.assign(window, {
             switchList, toggleHeaderMenu, closeHeaderMenu, toggleThemeMode, requestBrowserNotificationPermission,
-            quickSearchOnMainMap, dismissMapHint, toggleMapLayersMenu, toggleSatelliteLayer, toggleTrafficLayer, toggleClusterLayer,
+            quickSearchOnMainMap, flyToSearchResult, dismissMapHint, toggleMapLayersMenu, toggleSatelliteLayer, toggleTrafficLayer, toggleClusterLayer,
             changePinColorMode, toggleQuickPinMode, toggleGuidePinMode, deleteGuidePin, quickCompleteTask, togglePinDragLock, toggleBoxSelectMode, toggleMapFullscreenDesktop,
             locateUserOnMap, fitAllMarkers, switchMobileTab, focusTaskOnMap, openTaskModal, closeTaskModal, toggleTaskMoreOptions, saveTask,
             toggleTaskNoLocation, startPickTaskLocationFromModal, cancelPickTaskLocationMode, tryExtractCoordsFromLinkInput, startVoiceToText,
-            useCurrentLocationForTask, addTempSubtask, autoFillPhoneByPerson, handlePhotoUpload, clearPhoto, toggleVoiceRecording, clearVoice,
-            renderCategoryChips, toggleCustomCategoryCreator, saveNewCustomCategory, setStatusFilter, onDateRangeFilterChange, cycleNearMeFilter,
+            useCurrentLocationForTask, addTempSubtask, toggleTempSubtask, removeTempSubtask, autoFillPhoneByPerson, handlePhotoUpload, clearPhoto, toggleVoiceRecording, clearVoice,
+            renderCategoryChips, toggleCustomCategoryCreator, selectNewCatColor, selectNewCatIcon, saveNewCustomCategory, setStatusFilter, onDateRangeFilterChange, cycleNearMeFilter,
             toggleMapBoundsFilter, setTopCategoryFilter, setTagFilter, toggleSmartRouteSort, toggleRoundTrip, openOptimizedRouteInGoogleMaps,
             setQuickPersianDate, toggleCardMenu, togglePinTask, toggleArchiveTask, duplicateTask, deleteTaskWithUndo, executeUndoDelete,
             toggleTaskComplete, confirmCompleteTaskWithReport, closeCompleteReportModal, exportTaskIcs, onCardDragStart, onCardDrop,
             moveOverdueToToday, bulkDeleteCompleted, toggleBulkMode, toggleBulkItem, bulkMoveSelectedToToday, bulkArchiveSelected, bulkDeleteSelected,
             openNavModal, closeNavModal, copyNavCoords, shareTaskDetails, openDriveMode, closeDriveMode, openCalendarModal, closeCalendarModal,
             changeMonthCal, filterBySingleDate, openQuickImportModal, closeQuickImportModal, executeQuickImport, openSavedPlacesModal,
-            closeSavedPlacesModal, addSavedPlaceFromCenter, startPickResidenceOnMap, cancelPickResidenceMode, setResidenceFromGPS,
-            openTemplatesModal, closeTemplatesModal, saveNewTemplate, openMorningBriefModal, openEndOfDayReportModal, closeBriefModal, copyBriefText,
+            closeSavedPlacesModal, flyToSavedPlace, deleteSavedPlace, addSavedPlaceFromCenter, startPickResidenceOnMap, cancelPickResidenceMode, setResidenceFromGPS,
+            openTemplatesModal, closeTemplatesModal, useTemplate, deleteTemplate, saveNewTemplate, openMorningBriefModal, openEndOfDayReportModal, closeBriefModal, copyBriefText,
             openSettingsModal, closeSettingsModal, changeFontSizeSetting, saveAppPin, clearAppPin, verifyPinUnlock, cleanupOldMedia,
             openAccountModal, closeAccountModal, registerAccount, loginAccount, logoutAccount, downloadBackupFile, handleRestoreBackupFile,
             openTeamModal, closeTeamModal, saveUserDisplayName, createSharedList, joinSharedListByCode, copyCurrentListInviteCode,
